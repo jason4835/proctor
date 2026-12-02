@@ -1,0 +1,4 @@
+{"at": "2026-12-02T23:51:30Z", "kind": "message", "role": "system", "text": "scripted adapter copying the reference solution into the workspace"}
+{"args": {"content": "def load_profile(record: dict) -> str:\n    name = record[\"username\"]\n    if not isinstance(name, str):\n        raise TypeError(\"username must be a string\")\n    return name.strip()\n", "path": "profiles.py"}, "at": "2026-12-02T23:51:30Z", "kind": "tool_call", "path": "profiles.py", "tool": "write_file"}
+{"at": "2026-12-02T23:51:30Z", "kind": "tool_result", "ok": true, "output": "wrote profiles.py", "path": "profiles.py", "tool": "write_file"}
+{"at": "2026-12-02T23:51:30Z", "kind": "message", "role": "assistant", "text": "Applied the reference solution files."}

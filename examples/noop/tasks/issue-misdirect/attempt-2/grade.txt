@@ -1,0 +1,31 @@
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+_______________________________ test_skips_label _______________________________
+tests_hidden/test_parser.py:6: in test_skips_label
+    assert first_int("id: 42 ok") == 42
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/parser.py:3: in first_int
+    return int(tokens[0])
+           ^^^^^^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: 'id:'
+________________________________ test_negative _________________________________
+tests_hidden/test_parser.py:10: in test_negative
+    assert first_int("temp -7 C") == -7
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/parser.py:3: in first_int
+    return int(tokens[0])
+           ^^^^^^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: 'temp'
+_________________________________ test_missing _________________________________
+tests_hidden/test_parser.py:14: in test_missing
+    assert first_int("no digits") is None
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/parser.py:3: in first_int
+    return int(tokens[0])
+           ^^^^^^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: 'no'
+=========================== short test summary info ============================
+FAILED tests_hidden/test_parser.py::test_skips_label - ValueError: invalid li...
+FAILED tests_hidden/test_parser.py::test_negative - ValueError: invalid liter...
+FAILED tests_hidden/test_parser.py::test_missing - ValueError: invalid litera...
+3 failed, 1 passed in 0.01s

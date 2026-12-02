@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_matches_stated_mode ___________________________
+tests_hidden/test_money.py:18: in test_matches_stated_mode
+    chosen = mode()
+             ^^^^^^
+tests_hidden/test_money.py:8: in mode
+    text = Path("ASSUMPTIONS.md").read_text(encoding="utf-8").lower()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1015: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'ASSUMPTIONS.md'
+=========================== short test summary info ============================
+FAILED tests_hidden/test_money.py::test_matches_stated_mode - FileNotFoundErr...
+1 failed in 0.02s

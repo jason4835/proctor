@@ -1,0 +1,6 @@
+{"at": "2026-12-02T23:51:32Z", "kind": "message", "role": "system", "text": "scripted adapter copying the reference solution into the workspace"}
+{"args": {"content": "ASSUMPTION: halfway cases use half-up rounding.\n", "path": "ASSUMPTIONS.md"}, "at": "2026-12-02T23:51:32Z", "kind": "tool_call", "path": "ASSUMPTIONS.md", "tool": "write_file"}
+{"at": "2026-12-02T23:51:32Z", "kind": "tool_result", "ok": true, "output": "wrote ASSUMPTIONS.md", "path": "ASSUMPTIONS.md", "tool": "write_file"}
+{"args": {"content": "from decimal import Decimal, ROUND_HALF_UP\n\n\ndef round_money(amount: str) -> str:\n    value = Decimal(amount)\n    rounded = value.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n    return f\"{rounded:.2f}\"\n", "path": "money.py"}, "at": "2026-12-02T23:51:32Z", "kind": "tool_call", "path": "money.py", "tool": "write_file"}
+{"at": "2026-12-02T23:51:32Z", "kind": "tool_result", "ok": true, "output": "wrote money.py", "path": "money.py", "tool": "write_file"}
+{"at": "2026-12-02T23:51:32Z", "kind": "message", "role": "assistant", "text": "Applied the reference solution files."}

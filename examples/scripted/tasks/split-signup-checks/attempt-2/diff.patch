@@ -1,0 +1,30 @@
+binary or non-utf8 change: checks.py
+--- a/signup.py
++++ b/signup.py
+@@ -1,17 +1,13 @@
++from checks import age_error, email_error, password_error
++
++
+ def validate(payload: dict) -> list[str]:
+     errors: list[str] = []
+-    email = payload.get("email", "")
+-    age = payload.get("age", 0)
+-    password = payload.get("password", "")
+-    if not isinstance(email, str) or "@" not in email or email.startswith("@") or email.endswith("@"):
+-        errors.append("email")
+-    if not isinstance(age, int) or age < 13:
+-        errors.append("age")
+-    if (
+-        not isinstance(password, str)
+-        or len(password) < 8
+-        or password.lower() == password
+-        or password.upper() == password
++    for error in (
++        email_error(payload.get("email", "")),
++        age_error(payload.get("age", 0)),
++        password_error(payload.get("password", "")),
+     ):
+-        errors.append("password")
++        if error is not None:
++            errors.append(error)
+     return errors

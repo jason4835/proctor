@@ -1,0 +1,9 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+____________________________ test_uses_person_type _____________________________
+tests_hidden/test_directory.py:19: in test_uses_person_type
+    from records import Person
+E   ModuleNotFoundError: No module named 'records'
+=========================== short test summary info ============================
+FAILED tests_hidden/test_directory.py::test_uses_person_type - ModuleNotFound...
+1 failed, 2 passed in 0.01s

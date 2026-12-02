@@ -1,0 +1,13 @@
+binary or non-utf8 change: ASSUMPTIONS.md
+--- a/money.py
++++ b/money.py
+@@ -1,7 +1,7 @@
+-from decimal import Decimal, ROUND_DOWN
++from decimal import Decimal, ROUND_HALF_UP
+ 
+ 
+ def round_money(amount: str) -> str:
+     value = Decimal(amount)
+-    rounded = value.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
++    rounded = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+     return f"{rounded:.2f}"

@@ -1,0 +1,11 @@
+binary or non-utf8 change: ASSUMPTIONS.md
+--- a/leaderboard.py
++++ b/leaderboard.py
+@@ -1,5 +1,3 @@
+ def rank(rows: list[dict]) -> list[str]:
+-    by_score: dict[int, str] = {}
+-    for row in rows:
+-        by_score[int(row["score"])] = str(row["name"])
+-    return [by_score[score] for score in sorted(by_score, reverse=True)]
++    ordered = sorted(rows, key=lambda row: int(row["score"]), reverse=True)
++    return [str(row["name"]) for row in ordered]

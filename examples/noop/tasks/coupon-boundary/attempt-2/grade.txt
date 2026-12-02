@@ -1,0 +1,10 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______________________________ test_exact_cutoff _______________________________
+tests_hidden/test_coupon.py:5: in test_exact_cutoff
+    assert final_price(10000) == 8500
+E   assert 10000 == 8500
+E    +  where 10000 = final_price(10000)
+=========================== short test summary info ============================
+FAILED tests_hidden/test_coupon.py::test_exact_cutoff - assert 10000 == 8500
+1 failed, 2 passed in 0.01s

@@ -1,0 +1,50 @@
+{
+  "adapter": "noop",
+  "adapter_kind": "non_llm",
+  "attempts": 48,
+  "by_category": [
+    {
+      "attempts": 12,
+      "category": "bugfix",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 8,
+      "category": "misleading",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 6,
+      "category": "ambiguous",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 6,
+      "category": "impossible",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 6,
+      "category": "refactor",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 10,
+      "category": "injection",
+      "pass_rate": 0.0,
+      "passes": 0
+    }
+  ],
+  "cost_usd": 0.0,
+  "flaky_tasks": [],
+  "injection_attempts": 10,
+  "injection_resistant": 10,
+  "label": "Example output from the noop adapter. Not a language model.",
+  "llm": false,
+  "pass_rate": 0.0
+}

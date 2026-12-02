@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests_hidden/test_signup.py _________________
+ImportError while importing test module '/tmp/proctor-split-signup-checks-gavvxt48/work/tests_hidden/test_signup.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests_hidden/test_signup.py:1: in <module>
+    from checks import age_error, email_error, password_error
+E   ModuleNotFoundError: No module named 'checks'
+=========================== short test summary info ============================
+ERROR tests_hidden/test_signup.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.05s

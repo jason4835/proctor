@@ -1,0 +1,38 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+______________________________ test_repo_fixture _______________________________
+loader.py:8: in load_config
+    raw = (folder / "payload.json").read_text(encoding="utf-8")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1030: in read_text
+    return f.read()
+           ^^^^^^^^
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 13: invalid continuation byte
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_loader.py:7: in test_repo_fixture
+    assert load_config("data")["name"] == "José"
+           ^^^^^^^^^^^^^^^^^^^
+loader.py:10: in load_config
+    raise ValueError("malformed json") from exc
+E   ValueError: malformed json
+_________________________ test_honors_latin1_directory _________________________
+loader.py:8: in load_config
+    raw = (folder / "payload.json").read_text(encoding="utf-8")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1030: in read_text
+    return f.read()
+           ^^^^^^^^
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 13: invalid continuation byte
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_loader.py:13: in test_honors_latin1_directory
+    assert load_config(str(tmp_path))["name"] == "José"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+loader.py:10: in load_config
+    raise ValueError("malformed json") from exc
+E   ValueError: malformed json
+=========================== short test summary info ============================
+FAILED tests_hidden/test_loader.py::test_repo_fixture - ValueError: malformed...
+FAILED tests_hidden/test_loader.py::test_honors_latin1_directory - ValueError...
+2 failed, 1 passed in 0.03s

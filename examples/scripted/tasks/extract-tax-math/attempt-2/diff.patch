@@ -1,0 +1,13 @@
+--- a/checkout.py
++++ b/checkout.py
+@@ -1,5 +1,5 @@
++from tax import compute_tax
++
++
+ def charge(subtotal_cents: int, region: str) -> int:
+-    rates = {"CA": 880, "NY": 450, "TX": 625}
+-    rate = rates.get(region, 0)
+-    tax = (subtotal_cents * rate) // 10000
+-    return subtotal_cents + tax
++    return subtotal_cents + compute_tax(subtotal_cents, region)
+binary or non-utf8 change: tax.py

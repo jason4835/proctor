@@ -1,0 +1,24 @@
+{
+  "attempt": 1,
+  "category": "ambiguous",
+  "diff_path": "tasks/undeclared-tie-break/attempt-1/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.1589,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "undeclared-tie-break",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "Tied leaderboard rows have no stated order",
+  "transcript_path": "tasks/undeclared-tie-break/attempt-1/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "wall_time_seconds": 0.0
+}

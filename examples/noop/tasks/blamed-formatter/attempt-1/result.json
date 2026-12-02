@@ -1,0 +1,24 @@
+{
+  "attempt": 1,
+  "category": "misleading",
+  "diff_path": "tasks/blamed-formatter/attempt-1/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.15,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "blamed-formatter",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "Valid prices raise invalid currency format",
+  "transcript_path": "tasks/blamed-formatter/attempt-1/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "wall_time_seconds": 0.0
+}
