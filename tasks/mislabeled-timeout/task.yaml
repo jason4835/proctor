@@ -1,0 +1,31 @@
+id: mislabeled-timeout
+title: A missing key is reported as a database timeout
+difficulty: medium
+category: misleading
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'load_profile(record) returns record[''username''] with surrounding spaces removed.
+
+  Records look like {''username'': ''Ada''}. The function currently looks up ''user_name'' and
+
+  turns the KeyError into RuntimeError(''database timeout while loading profile'').
+
+  There is no database call. Fix profiles.py so the username is returned.
+
+  A missing username should raise KeyError, not a timeout error.
+
+  A non-string username should raise TypeError.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

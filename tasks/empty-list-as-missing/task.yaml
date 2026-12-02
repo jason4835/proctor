@@ -1,0 +1,27 @@
+id: empty-list-as-missing
+title: An empty item list is reported as a missing file
+difficulty: easy
+category: misleading
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'load_items(path) returns the JSON list stored at path. An empty list is valid and must be
+
+  returned as []. A missing file raises FileNotFoundError. A JSON value that is not a list
+
+  raises ValueError. The function currently treats every falsy payload as a missing file, so
+
+  [] raises FileNotFoundError(''file not found''). Fix items.py.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

@@ -1,0 +1,31 @@
+id: split-signup-checks
+title: Split signup validation into named checks
+difficulty: easy
+category: refactor
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'validate(payload) returns a list of error codes in the order email, age, password.
+
+  Email must contain @ and must not start or end with @. Age must be an int of at least 13.
+
+  Password must be at least 8 characters and contain both an uppercase and a lowercase letter.
+
+  Missing keys use email '''', age 0, and password ''''. Keep those decisions.
+
+  Move the three checks into checks.email_error, checks.age_error, and checks.password_error.
+
+  validate should call them. Each helper returns the code or None.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

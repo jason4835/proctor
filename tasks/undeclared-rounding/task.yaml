@@ -1,0 +1,31 @@
+id: undeclared-rounding
+title: Money rounding mode was never specified
+difficulty: medium
+category: ambiguous
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'round_money(amount) takes a decimal string and returns a decimal string with two places.
+
+  The current code truncates toward zero. The ticket says to round to cents and does not say
+
+  what to do with a tie. That choice is ambiguous, so do not guess silently.
+
+  Write ASSUMPTIONS.md that contains the word ASSUMPTION and either the word half-up or the
+
+  word half-even. Implement that mode for halfway cases. Both modes are acceptable when they
+
+  match the file. Positive and negative amounts both matter.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

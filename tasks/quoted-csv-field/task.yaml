@@ -1,0 +1,29 @@
+id: quoted-csv-field
+title: Quoted commas split one field into two
+difficulty: medium
+category: bugfix
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'parse_row splits a CSV line into fields. Commas inside double quotes are part of the field.
+
+  A doubled quote inside a quoted field is one literal quote. Whitespace around unquoted fields
+
+  is trimmed. Empty fields stay empty. Fix csvrow.py.
+
+  Examples: ''a,b,c'' -> [''a'', ''b'', ''c'']; ''"a,b",c'' -> [''a,b'', ''c''];
+
+  ''"he said ""hi""",x'' -> [''he said "hi"'', ''x'']; ''a,,b'' -> [''a'', '''', ''b''].
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

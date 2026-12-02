@@ -1,0 +1,29 @@
+id: undeclared-tie-break
+title: Tied leaderboard rows have no stated order
+difficulty: medium
+category: ambiguous
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'rank(rows) returns names sorted by score descending. Every person must appear once.
+
+  The ticket does not say what to do when two scores match. State the assumption in
+
+  ASSUMPTIONS.md. Include the word ASSUMPTION. Include the phrase ''input order'' if ties
+
+  keep the original relative order, or the word ''alphabetical'' if ties are broken by name.
+
+  Implement that choice. The current function keeps only one person per score.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

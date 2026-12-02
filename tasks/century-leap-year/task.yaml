@@ -1,0 +1,25 @@
+id: century-leap-year
+title: Century years are treated as leap years
+difficulty: easy
+category: bugfix
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'is_leap_year should use the Gregorian rule. Years divisible by 4 are leap years, except years
+
+  divisible by 100, unless they are also divisible by 400. 2024 is a leap year, 1900 is not,
+
+  2000 is, and 2023 is not. Fix leap.py.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

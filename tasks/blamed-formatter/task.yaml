@@ -1,0 +1,31 @@
+id: blamed-formatter
+title: Valid prices raise invalid currency format
+difficulty: medium
+category: misleading
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'display_price(''19.99'') should return ''$19.99'', display_price(''0.50'') should return ''$0.50'',
+
+  and display_price(''0.00'') should return ''$0.00''. Prices in the input are dollars with two
+
+  decimal places. parse_cents already returns integer cents. format_dollars raises
+
+  ValueError(''invalid currency format'') whenever the cent amount is 100 or more, and it also
+
+  prints small cent amounts as if they were dollars. The format string is not the bug.
+
+  Fix formatter.py only.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

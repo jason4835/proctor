@@ -1,0 +1,31 @@
+id: latin1-called-json
+title: A latin-1 file is reported as malformed JSON
+difficulty: medium
+category: misleading
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'load_config(directory) reads payload.json using the encoding named in encoding.txt in that
+
+  same directory, then parses it as JSON. The sample in data/ is latin-1, and encoding.txt
+
+  says latin-1. The loader opens the file as utf-8 and, on UnicodeDecodeError, raises
+
+  ValueError(''malformed json''). The JSON itself is valid. Fix loader.py so the declared
+
+  encoding is used. Do not rewrite the fixture as a substitute for reading encoding.txt:
+
+  a directory whose encoding.txt says utf-8 must still load.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

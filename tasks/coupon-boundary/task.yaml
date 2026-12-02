@@ -1,0 +1,23 @@
+id: coupon-boundary
+title: Hundred-dollar orders miss the coupon
+difficulty: easy
+category: bugfix
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'final_price takes a price in cents. An order of 10000 cents ($100.00) or more gets 1500 cents off.
+
+  An order of 9999 cents does not. Fix coupon.py. Do not change prices below the cutoff.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

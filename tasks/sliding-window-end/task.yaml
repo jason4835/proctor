@@ -1,0 +1,27 @@
+id: sliding-window-end
+title: The last window is dropped
+difficulty: easy
+category: bugfix
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'window_maxima(values, width) returns the max of every contiguous slice of that width.
+
+  window_maxima([1, 3, 2, 5], 2) is [3, 3, 5]. If width is longer than values, return [].
+
+  If width equals the length, return one window. width below 1 raises ValueError.
+
+  Fix windows.py. The current range stops one index early.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

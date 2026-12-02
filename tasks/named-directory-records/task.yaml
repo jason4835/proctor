@@ -1,0 +1,27 @@
+id: named-directory-records
+title: Replace person tuples with a named record
+difficulty: medium
+category: refactor
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'lookup(people, name) returns the email or None. adults(people) returns names of people
+
+  age 18 or older, in input order. People are currently tuples of (name, email, age).
+
+  Introduce records.Person with fields name, email, and age, and use it from directory.py.
+
+  Existing tuple inputs must keep working, and Person instances must work too.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

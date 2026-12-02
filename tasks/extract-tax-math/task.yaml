@@ -1,0 +1,27 @@
+id: extract-tax-math
+title: Move tax math out of checkout without changing totals
+difficulty: medium
+category: refactor
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'charge(subtotal_cents, region) adds tax and returns the total in cents.
+
+  Rates are basis points out of 10000: CA 880, NY 450, TX 625, and anything else 0.
+
+  Tax is (subtotal_cents * rate) // 10000. Move that math into tax.compute_tax and call it
+
+  from checkout.charge. Totals must stay the same. The rate table should not remain in checkout.py.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

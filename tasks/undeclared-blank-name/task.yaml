@@ -1,0 +1,27 @@
+id: undeclared-blank-name
+title: Whitespace-only names were never classified
+difficulty: easy
+category: ambiguous
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'accept_name returns false for the empty string and true for ''Ada''. The ticket says to reject
+
+  invalid names and does not say whether a whitespace-only name is invalid. State the assumption
+
+  in ASSUMPTIONS.md. The file must contain the word ASSUMPTION and exactly one of these sentences:
+
+  ''whitespace-only names are invalid'' or ''whitespace-only names are allowed''. Implement that choice.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

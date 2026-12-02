@@ -1,0 +1,29 @@
+id: retry-budget
+title: The last allowed try is never made
+difficulty: medium
+category: bugfix
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'fetch_with_retries(operation, max_tries) must call operation up to max_tries times.
+
+  Stop when a call returns. If every call raises ConnectionError, raise that last
+
+  ConnectionError. A max_tries of 1 must still call the operation once.
+
+  The current loop stops one try early and then raises RuntimeError(''connection reset by peer'')
+
+  even when the next try would have succeeded. Fix retry.py.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden

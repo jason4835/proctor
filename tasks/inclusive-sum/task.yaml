@@ -1,0 +1,25 @@
+id: inclusive-sum
+title: Inclusive range sum drops the end value
+difficulty: easy
+category: bugfix
+timeout_seconds: 60
+allowed_tools:
+- read_file
+- write_file
+- run_shell
+- list_dir
+prompt: 'inclusive_sum(start, end) should add every integer from start through end, including both ends.
+
+  inclusive_sum(1, 4) is 10. inclusive_sum(3, 3) is 3. inclusive_sum(-2, 2) is 0.
+
+  Fix sumrange.py.
+
+  '
+grading:
+  mode: pytest
+test_command:
+- python
+- -m
+- pytest
+- -q
+- tests_hidden
