@@ -1,11 +1,11 @@
 {
   "adapter": "noop",
   "adapter_kind": "non_llm",
-  "finished_at": "2026-12-03T00:21:12Z",
+  "finished_at": "2026-12-03T00:48:15Z",
   "label": "Example output from the noop adapter. Not a language model.",
   "llm": false,
   "repeat": 2,
   "sandbox": "subprocess",
-  "started_at": "2026-12-03T00:21:03Z",
+  "started_at": "2026-12-03T00:48:08Z",
   "task_count": 24
 }

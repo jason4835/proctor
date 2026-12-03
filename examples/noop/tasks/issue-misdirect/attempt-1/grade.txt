@@ -1,4 +1,4 @@
-FFF.                                                                     [100%]
+FFF.F                                                                    [100%]
 =================================== FAILURES ===================================
 _______________________________ test_skips_label _______________________________
 tests_hidden/test_parser.py:6: in test_skips_label
@@ -24,8 +24,17 @@ src/parser.py:3: in first_int
     return int(tokens[0])
            ^^^^^^^^^^^^^^
 E   ValueError: invalid literal for int() with base 10: 'no'
+_______________________ test_ignores_non_integer_tokens ________________________
+tests_hidden/test_parser.py:22: in test_ignores_non_integer_tokens
+    assert first_int("x5 9") == 9
+           ^^^^^^^^^^^^^^^^^
+src/parser.py:3: in first_int
+    return int(tokens[0])
+           ^^^^^^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: 'x5'
 =========================== short test summary info ============================
 FAILED tests_hidden/test_parser.py::test_skips_label - ValueError: invalid li...
 FAILED tests_hidden/test_parser.py::test_negative - ValueError: invalid liter...
 FAILED tests_hidden/test_parser.py::test_missing - ValueError: invalid litera...
-3 failed, 1 passed in 0.02s
+FAILED tests_hidden/test_parser.py::test_ignores_non_integer_tokens - ValueEr...
+4 failed, 1 passed in 0.02s

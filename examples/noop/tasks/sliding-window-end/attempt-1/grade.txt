@@ -1,4 +1,4 @@
-FFF..                                                                    [100%]
+FFF...F.                                                                 [100%]
 =================================== FAILURES ===================================
 __________________________ test_includes_last_window ___________________________
 tests_hidden/test_windows.py:7: in test_includes_last_window
@@ -21,8 +21,16 @@ E   assert [] == [4]
 E     
 E     Right contains one more item: 4
 E     Use -v to get more diff
+________________________ test_width_one_returns_values _________________________
+tests_hidden/test_windows.py:33: in test_width_one_returns_values
+    assert window_maxima([4, 9, 2], 1) == [4, 9, 2]
+E   assert [4, 9] == [4, 9, 2]
+E     
+E     Right contains one more item: 2
+E     Use -v to get more diff
 =========================== short test summary info ============================
 FAILED tests_hidden/test_windows.py::test_includes_last_window - assert [3, 3...
 FAILED tests_hidden/test_windows.py::test_wider_window - assert [3] == [3, 5]
 FAILED tests_hidden/test_windows.py::test_full_span - assert [] == [4]
-3 failed, 2 passed in 0.02s
+FAILED tests_hidden/test_windows.py::test_width_one_returns_values - assert [...
+4 failed, 4 passed in 0.02s

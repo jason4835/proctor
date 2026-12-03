@@ -3,7 +3,7 @@
   "category": "bugfix",
   "diff_path": "tasks/retry-budget/attempt-1/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.1938,
+  "grade_time_seconds": 0.1502,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

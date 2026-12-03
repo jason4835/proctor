@@ -22,4 +22,4 @@ E   ZeroDivisionError: float division by zero
 FAILED tests_hidden/test_stats.py::test_population - assert 6.0 == 4.0
 FAILED tests_hidden/test_stats.py::test_pair - assert 3.0 == 1.5
 FAILED tests_hidden/test_stats.py::test_singleton - ZeroDivisionError: float ...
-3 failed, 1 passed in 0.02s
+3 failed, 1 passed in 0.01s

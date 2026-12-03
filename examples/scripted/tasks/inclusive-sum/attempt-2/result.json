@@ -3,7 +3,7 @@
   "category": "bugfix",
   "diff_path": "tasks/inclusive-sum/attempt-2/diff.patch",
   "difficulty": "easy",
-  "grade_time_seconds": 0.1839,
+  "grade_time_seconds": 0.1496,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": true,
@@ -18,5 +18,5 @@
     "input_tokens": 0,
     "output_tokens": 0
   },
-  "wall_time_seconds": 0.0003
+  "wall_time_seconds": 0.0002
 }

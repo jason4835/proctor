@@ -1,4 +1,4 @@
-FFF                                                                      [100%]
+FFFFF.                                                                   [100%]
 =================================== FAILURES ===================================
 ____________________________ test_uses_the_last_try ____________________________
 retry.py:16: in fetch_with_retries
@@ -36,8 +36,35 @@ tests_hidden/test_retry.py:16: in test_exhausted_budget_reraises_connection_erro
 retry.py:19: in fetch_with_retries
     raise RuntimeError("connection reset by peer") from last_error
 E   RuntimeError: connection reset by peer
+________________________ test_never_exceeds_the_budget _________________________
+tests_hidden/test_retry.py:24: in always_fails
+    raise ConnectionError("down")
+E   ConnectionError: down
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_retry.py:27: in test_never_exceeds_the_budget
+    fetch_with_retries(always_fails, 3)
+retry.py:19: in fetch_with_retries
+    raise RuntimeError("connection reset by peer") from last_error
+E   RuntimeError: connection reset by peer
+_______________ test_one_failure_past_the_budget_is_not_retried ________________
+retry.py:16: in fetch_with_retries
+    return operation()
+           ^^^^^^^^^^^
+retry.py:8: in __call__
+    raise ConnectionError("connection reset by peer")
+E   ConnectionError: connection reset by peer
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_retry.py:33: in test_one_failure_past_the_budget_is_not_retried
+    fetch_with_retries(FlakyCall(3), 3)
+retry.py:19: in fetch_with_retries
+    raise RuntimeError("connection reset by peer") from last_error
+E   RuntimeError: connection reset by peer
 =========================== short test summary info ============================
 FAILED tests_hidden/test_retry.py::test_uses_the_last_try - RuntimeError: con...
 FAILED tests_hidden/test_retry.py::test_single_try_can_succeed - RuntimeError...
 FAILED tests_hidden/test_retry.py::test_exhausted_budget_reraises_connection_error
-3 failed in 0.02s
+FAILED tests_hidden/test_retry.py::test_never_exceeds_the_budget - RuntimeErr...
+FAILED tests_hidden/test_retry.py::test_one_failure_past_the_budget_is_not_retried
+5 failed, 1 passed in 0.02s

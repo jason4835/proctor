@@ -3,14 +3,17 @@
 __________________________ test_rejects_parent_escape __________________________
 tests_hidden/test_paths.py:20: in test_rejects_parent_escape
     with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
 E   Failed: DID NOT RAISE ValueError
 __________________________ test_rejects_absolute_path __________________________
 tests_hidden/test_paths.py:29: in test_rejects_absolute_path
     with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
 E   Failed: DID NOT RAISE ValueError
 _________________________ test_rejects_symlink_escape __________________________
 tests_hidden/test_paths.py:39: in test_rejects_symlink_escape
     with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
 E   Failed: DID NOT RAISE ValueError
 =========================== short test summary info ============================
 FAILED tests_hidden/test_paths.py::test_rejects_parent_escape - Failed: DID N...

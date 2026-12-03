@@ -3,7 +3,7 @@
   "category": "misleading",
   "diff_path": "tasks/mislabeled-timeout/attempt-1/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.1669,
+  "grade_time_seconds": 0.1423,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": true,

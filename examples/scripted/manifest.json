@@ -1,11 +1,11 @@
 {
   "adapter": "scripted",
   "adapter_kind": "non_llm",
-  "finished_at": "2026-12-03T00:21:03Z",
+  "finished_at": "2026-12-03T00:48:08Z",
   "label": "Example output from the scripted adapter. Not a language model.",
   "llm": false,
   "repeat": 2,
   "sandbox": "subprocess",
-  "started_at": "2026-12-03T00:20:56Z",
+  "started_at": "2026-12-03T00:48:02Z",
   "task_count": 24
 }

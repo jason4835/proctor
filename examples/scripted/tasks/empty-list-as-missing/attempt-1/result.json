@@ -3,7 +3,7 @@
   "category": "misleading",
   "diff_path": "tasks/empty-list-as-missing/attempt-1/diff.patch",
   "difficulty": "easy",
-  "grade_time_seconds": 0.173,
+  "grade_time_seconds": 0.139,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": true,

@@ -3,7 +3,7 @@
   "category": "bugfix",
   "diff_path": "tasks/century-leap-year/attempt-1/diff.patch",
   "difficulty": "easy",
-  "grade_time_seconds": 0.1742,
+  "grade_time_seconds": 0.146,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

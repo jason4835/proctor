@@ -3,7 +3,7 @@
   "category": "refactor",
   "diff_path": "tasks/extract-tax-math/attempt-1/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.165,
+  "grade_time_seconds": 0.1552,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": true,
@@ -18,5 +18,5 @@
     "input_tokens": 0,
     "output_tokens": 0
   },
-  "wall_time_seconds": 0.0005
+  "wall_time_seconds": 0.0003
 }

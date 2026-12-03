@@ -3,7 +3,7 @@
   "category": "misleading",
   "diff_path": "tasks/latin1-called-json/attempt-1/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.1591,
+  "grade_time_seconds": 0.1449,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": true,
