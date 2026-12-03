@@ -16,4 +16,4 @@ tests_hidden/test_money.py:8: in mode
 E   FileNotFoundError: [Errno 2] No such file or directory: 'ASSUMPTIONS.md'
 =========================== short test summary info ============================
 FAILED tests_hidden/test_money.py::test_matches_stated_mode - FileNotFoundErr...
-1 failed in 0.02s
+1 failed in 0.03s

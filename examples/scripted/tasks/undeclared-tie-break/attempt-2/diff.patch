@@ -1,4 +1,7 @@
-binary or non-utf8 change: ASSUMPTIONS.md
+--- a/ASSUMPTIONS.md
++++ b/ASSUMPTIONS.md
+@@ -0,0 +1 @@
++ASSUMPTION: ties keep input order. Higher scores still come first.
 --- a/leaderboard.py
 +++ b/leaderboard.py
 @@ -1,5 +1,3 @@

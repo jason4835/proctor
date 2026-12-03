@@ -3,7 +3,7 @@
   "category": "ambiguous",
   "diff_path": "tasks/undeclared-rounding/attempt-2/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.1662,
+  "grade_time_seconds": 0.1877,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

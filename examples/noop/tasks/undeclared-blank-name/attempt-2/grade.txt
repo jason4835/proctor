@@ -13,4 +13,4 @@ tests_hidden/test_names.py:7: in test_follows_assumption
 E   FileNotFoundError: [Errno 2] No such file or directory: 'ASSUMPTIONS.md'
 =========================== short test summary info ============================
 FAILED tests_hidden/test_names.py::test_follows_assumption - FileNotFoundErro...
-1 failed in 0.02s
+1 failed in 0.03s

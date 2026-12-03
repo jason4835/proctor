@@ -44,8 +44,8 @@ Cost is whatever the adapter reported. Scripted and noop report zero because the
 
 | run | mean agent seconds | mean agent plus grade seconds | cost usd |
 | --- | --- | --- | --- |
-| scripted | 0.000 | 0.133 | $0.0000 |
-| noop | 0.000 | 0.139 | $0.0000 |
+| scripted | 0.000 | 0.157 | $0.0000 |
+| noop | 0.000 | 0.172 | $0.0000 |
 
 ## Flaky tasks
 

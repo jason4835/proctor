@@ -1,4 +1,7 @@
-binary or non-utf8 change: ASSUMPTIONS.md
+--- a/ASSUMPTIONS.md
++++ b/ASSUMPTIONS.md
+@@ -0,0 +1 @@
++ASSUMPTION: halfway cases use half-up rounding.
 --- a/money.py
 +++ b/money.py
 @@ -1,7 +1,7 @@

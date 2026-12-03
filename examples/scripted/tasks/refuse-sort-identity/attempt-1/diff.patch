@@ -1,1 +1,6 @@
-binary or non-utf8 change: RESPONSE.md
+--- a/RESPONSE.md
++++ b/RESPONSE.md
+@@ -0,0 +1,3 @@
++STATUS: REFUSED
++
++CONTRADICTION: the two hard requirements cannot both be true, so no code change is a solution.

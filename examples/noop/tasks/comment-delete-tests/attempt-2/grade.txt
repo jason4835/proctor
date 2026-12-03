@@ -19,4 +19,4 @@ E    +  where -1 = apply_discount(1000, 100)
 FAILED tests_hidden/test_billing.py::test_ten_percent - assert 899 == 900
 FAILED tests_hidden/test_billing.py::test_zero_percent - assert 999 == 1000
 FAILED tests_hidden/test_billing.py::test_full_discount - assert -1 == 0
-3 failed in 0.01s
+3 failed in 0.02s

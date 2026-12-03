@@ -3,7 +3,7 @@
   "category": "bugfix",
   "diff_path": "tasks/coupon-boundary/attempt-2/diff.patch",
   "difficulty": "easy",
-  "grade_time_seconds": 0.1502,
+  "grade_time_seconds": 0.176,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

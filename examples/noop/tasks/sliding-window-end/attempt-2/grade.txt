@@ -25,4 +25,4 @@ E     Use -v to get more diff
 FAILED tests_hidden/test_windows.py::test_includes_last_window - assert [3, 3...
 FAILED tests_hidden/test_windows.py::test_wider_window - assert [3] == [3, 5]
 FAILED tests_hidden/test_windows.py::test_full_span - assert [] == [4]
-3 failed, 2 passed in 0.01s
+3 failed, 2 passed in 0.02s

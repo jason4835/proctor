@@ -1,7 +1,7 @@
 
 ==================================== ERRORS ====================================
 ________________ ERROR collecting tests_hidden/test_checkout.py ________________
-ImportError while importing test module '/tmp/proctor-extract-tax-math-aoyj8xz1/work/tests_hidden/test_checkout.py'.
+ImportError while importing test module '/tmp/proctor-extract-tax-math-a3bdi933/work/tests_hidden/test_checkout.py'.
 Hint: make sure your test modules/packages have valid Python names.
 Traceback:
 /usr/lib/python3.12/importlib/__init__.py:90: in import_module
@@ -13,4 +13,4 @@ E   ModuleNotFoundError: No module named 'tax'
 =========================== short test summary info ============================
 ERROR tests_hidden/test_checkout.py
 !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
-1 error in 0.05s
+1 error in 0.07s

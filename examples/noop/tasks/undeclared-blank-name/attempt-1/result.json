@@ -3,7 +3,7 @@
   "category": "ambiguous",
   "diff_path": "tasks/undeclared-blank-name/attempt-1/diff.patch",
   "difficulty": "easy",
-  "grade_time_seconds": 0.1603,
+  "grade_time_seconds": 0.2011,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,
@@ -20,5 +20,5 @@
     "input_tokens": 0,
     "output_tokens": 0
   },
-  "wall_time_seconds": 0.0
+  "wall_time_seconds": 0.0001
 }

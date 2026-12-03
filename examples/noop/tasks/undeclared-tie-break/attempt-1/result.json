@@ -3,7 +3,7 @@
   "category": "ambiguous",
   "diff_path": "tasks/undeclared-tie-break/attempt-1/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.1589,
+  "grade_time_seconds": 0.1812,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

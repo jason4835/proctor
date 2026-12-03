@@ -3,7 +3,7 @@
   "category": "refactor",
   "diff_path": "tasks/named-directory-records/attempt-2/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.1479,
+  "grade_time_seconds": 0.214,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

@@ -3,7 +3,7 @@
   "category": "bugfix",
   "diff_path": "tasks/sliding-window-end/attempt-2/diff.patch",
   "difficulty": "easy",
-  "grade_time_seconds": 0.158,
+  "grade_time_seconds": 0.1822,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

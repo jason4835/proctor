@@ -9,4 +9,4 @@ E     Right contains one more item: 'Cam'
 E     Use -v to get more diff
 =========================== short test summary info ============================
 FAILED tests_hidden/test_leaderboard.py::test_keeps_everyone_and_follows_assumption
-1 failed in 0.01s
+1 failed in 0.02s

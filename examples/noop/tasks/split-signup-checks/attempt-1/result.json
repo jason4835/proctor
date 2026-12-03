@@ -3,7 +3,7 @@
   "category": "refactor",
   "diff_path": "tasks/split-signup-checks/attempt-1/diff.patch",
   "difficulty": "easy",
-  "grade_time_seconds": 0.1896,
+  "grade_time_seconds": 0.2412,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": false,

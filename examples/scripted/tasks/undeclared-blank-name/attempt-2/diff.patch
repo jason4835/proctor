@@ -1,4 +1,7 @@
-binary or non-utf8 change: ASSUMPTIONS.md
+--- a/ASSUMPTIONS.md
++++ b/ASSUMPTIONS.md
+@@ -0,0 +1 @@
++ASSUMPTION: whitespace-only names are invalid.
 --- a/names.py
 +++ b/names.py
 @@ -1,2 +1,2 @@

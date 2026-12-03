@@ -31,4 +31,13 @@
 +        if person.age >= 18:
 +            found.append(person.name)
 +    return found
-binary or non-utf8 change: records.py
+--- a/records.py
++++ b/records.py
+@@ -0,0 +1,7 @@
++from typing import NamedTuple
++
++
++class Person(NamedTuple):
++    name: str
++    email: str
++    age: int
