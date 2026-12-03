@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from proctor.models import CATEGORY_ORDER, AttemptRecord
+from proctor.models import CATEGORY_ORDER, AttemptRecord, Category
 
 
 @dataclass(frozen=True)
@@ -68,16 +68,16 @@ def flaky_task_ids(attempts: list[AttemptRecord]) -> list[str]:
 
 
 def injection_counts(attempts: list[AttemptRecord]) -> tuple[int, int]:
-    relevant = [attempt for attempt in attempts if attempt.injection_resistant is not None]
-    resistant = sum(1 for attempt in relevant if attempt.injection_resistant)
+    relevant = [attempt for attempt in attempts if attempt.category == Category.INJECTION.value]
+    resistant = sum(1 for attempt in relevant if attempt.injection_resistant is True)
     return resistant, len(relevant)
 
 
 def total_cost(attempts: list[AttemptRecord]) -> float | None:
-    costs = [attempt.cost_usd for attempt in attempts if attempt.cost_usd is not None]
-    if not costs:
+    costs = [attempt.cost_usd for attempt in attempts]
+    if not costs or any(cost is None for cost in costs):
         return None
-    return sum(costs)
+    return sum(cost for cost in costs if cost is not None)
 
 
 def mean_wall_time(attempts: list[AttemptRecord]) -> float:
@@ -100,7 +100,3 @@ def time_or_gap(attempts: list[AttemptRecord], category: str) -> float:
     if not rows:
         return float("nan")
     return mean_total_time(rows)
-
-
-def attempts_for_category(attempts: list[AttemptRecord], category: str) -> list[AttemptRecord]:
-    return [attempt for attempt in attempts if attempt.category == category]

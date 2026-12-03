@@ -286,12 +286,7 @@ def _failure_lines(runs: list[RunRecord]) -> list[str]:
         any_failure = True
         lines.append(f"### {_cell(run.directory.name)}")
         lines.append("")
-        seen: set[tuple[str, int]] = set()
         for attempt in failed:
-            key = (attempt.task_id, attempt.attempt)
-            if key in seen:
-                continue
-            seen.add(key)
             reason = "; ".join(attempt.reasons)[:300] or "failed"
             lines.append(f"- {attempt.task_id} attempt {attempt.attempt}: {_cell(reason)}")
         lines.append("")

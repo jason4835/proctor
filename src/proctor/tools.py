@@ -5,7 +5,6 @@ from pathlib import Path
 from proctor.sandbox import Sandbox
 
 MAX_READ_CHARS = 100_000
-MAX_SHELL_OUTPUT = 20_000
 
 
 def resolve_inside(workdir: Path, raw: str) -> Path:
