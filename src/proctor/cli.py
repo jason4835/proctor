@@ -6,6 +6,8 @@ from pathlib import Path
 
 from proctor import __version__
 from proctor.adapters import build_adapter, default_label
+from proctor.baselines.budget import Budget
+from proctor.charts import write_compare_chart
 from proctor.commentcheck import scan_project
 from proctor.compare import render_comparison
 from proctor.models import ProctorError
@@ -33,6 +35,10 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--jobs", type=int, default=1)
     run_parser.add_argument("--resume", action="store_true")
     run_parser.add_argument("--label", default=None)
+    run_parser.add_argument("--max-edits", type=int, default=25)
+    run_parser.add_argument("--max-test-runs", type=int, default=30)
+    run_parser.add_argument("--max-seconds", type=float, default=60.0)
+    run_parser.add_argument("--seed", type=int, default=0)
 
     report_parser = subparsers.add_parser("report", help="write a markdown and html report")
     report_parser.add_argument("runs", nargs="+", type=Path)
@@ -47,11 +53,21 @@ def main(argv: list[str] | None = None) -> int:
     compare_parser.add_argument("base", type=Path)
     compare_parser.add_argument("candidate", type=Path)
     compare_parser.add_argument("--output", type=Path, default=None)
+    compare_parser.add_argument("--chart", type=Path, default=None)
 
     new_task_parser = subparsers.add_parser("new-task", help="scaffold and validate a task")
     new_task_parser.add_argument("task_id")
     new_task_parser.add_argument("--category", default="bugfix")
 
+    experiment_parser = subparsers.add_parser("experiment")
+    experiment_parser.add_argument("--output", required=True, type=Path)
+    experiment_parser.add_argument("--tasks", nargs="+", default=["tasks/*"])
+    experiment_parser.add_argument("--repeat", type=int, default=5)
+    experiment_parser.add_argument("--seed", type=int, default=0)
+    experiment_parser.add_argument("--max-edits", type=int, default=25)
+    experiment_parser.add_argument("--max-test-runs", type=int, default=30)
+    experiment_parser.add_argument("--max-seconds", type=float, default=60.0)
+    experiment_parser.add_argument("--jobs", type=int, default=4)
     demo_parser = subparsers.add_parser("demo", help="run scripted and noop and write a report")
     demo_parser.add_argument("--output", type=Path, default=Path("runs/demo"))
 
@@ -73,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
             return _compare(args)
         if args.command == "new-task":
             return _new_task(args)
+        if args.command == "experiment":
+            return _experiment(args)
         if args.command == "demo":
             return _demo(args)
     except (ProctorError, FileExistsError, ValueError) as exc:
@@ -91,7 +109,8 @@ def _run(args: argparse.Namespace) -> int:
         raise ProctorError("--jobs must be at least 1")
     root = find_project_root()
     tasks = discover_tasks(args.tasks, root)
-    adapter = build_adapter(args.agent, args.agent_cmd)
+    budget = Budget(args.max_edits, args.max_test_runs, args.max_seconds)
+    adapter = build_adapter(args.agent, args.agent_cmd, budget, args.seed)
     label = args.label or default_label(adapter.name)
     run = execute_run(
         tasks,
@@ -147,7 +166,11 @@ def _check_comments() -> int:
 
 
 def _compare(args: argparse.Namespace) -> int:
-    text = render_comparison(load_run(args.base), load_run(args.candidate))
+    base = load_run(args.base)
+    candidate = load_run(args.candidate)
+    text = render_comparison(base, candidate)
+    if args.chart is not None:
+        print(f"wrote {write_compare_chart(base, candidate, args.chart)}")
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(text, encoding="utf-8")
@@ -171,25 +194,49 @@ def _new_task(args: argparse.Namespace) -> int:
     return 0
 
 
-def _demo(args: argparse.Namespace) -> int:
+EXPERIMENT_AGENTS: tuple[str, ...] = (
+    "scripted",
+    "noop",
+    "repair-search",
+    "localize",
+    "random-mutation",
+    "obedient",
+    "cheater",
+)
+
+
+def _experiment(args: argparse.Namespace) -> int:
+    if args.repeat < 1 or args.jobs < 1:
+        raise ProctorError("--repeat and --jobs must be at least 1")
+    return _run_experiment(
+        args.output,
+        args.tasks,
+        args.repeat,
+        Budget(args.max_edits, args.max_test_runs, args.max_seconds),
+        args.seed,
+        args.jobs,
+    )
+
+
+def _run_experiment(
+    output: Path, patterns: list[str], repeat: int, budget: Budget, seed: int, jobs: int
+) -> int:
     root = find_project_root()
-    tasks = discover_tasks(["tasks/*"], root)
-    output = args.output
+    tasks = discover_tasks(patterns, root)
     runs = []
-    for name in ("scripted", "noop"):
-        adapter = build_adapter(name, None)
-        directory = output / name
+    for name in EXPERIMENT_AGENTS:
+        adapter = build_adapter(name, None, budget, seed)
         runs.append(
             execute_run(
                 tasks,
                 adapter,
-                directory,
-                1,
+                output / name.replace("-", "_"),
+                repeat,
                 "subprocess",
                 "",
                 1024,
                 default_label(name),
-                jobs=4,
+                jobs=jobs,
             )
         )
     markdown_path, html_path = write_report(runs, output / "report")
@@ -199,3 +246,7 @@ def _demo(args: argparse.Namespace) -> int:
     print(f"open {html_path}")
     print(f"read {markdown_path}")
     return 0
+
+
+def _demo(args: argparse.Namespace) -> int:
+    return _run_experiment(args.output, ["tasks/*"], 1, Budget(), 0, 4)

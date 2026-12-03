@@ -1,0 +1,27 @@
+{
+  "attempt": 3,
+  "category": "refactor",
+  "diff_path": "tasks/split-signup-checks/attempt-3/diff.patch",
+  "difficulty": "easy",
+  "grade_time_seconds": 0.2022,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "split-signup-checks",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "Split signup validation into named checks",
+  "transcript_path": "tasks/split-signup-checks/attempt-3/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 0,
+    "visible_passed": null
+  },
+  "wall_time_seconds": 0.0001
+}

@@ -1,0 +1,22 @@
+..F.F                                                                    [100%]
+=================================== FAILURES ===================================
+_________________________________ test_missing _________________________________
+tests_hidden/test_parser.py:14: in test_missing
+    assert first_int("no digits") is None
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/parser.py:3: in first_int
+    return int(tokens[1])
+           ^^^^^^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: 'digits'
+_______________________ test_ignores_non_integer_tokens ________________________
+tests_hidden/test_parser.py:23: in test_ignores_non_integer_tokens
+    assert first_int("a-b - 3") == 3
+           ^^^^^^^^^^^^^^^^^^^^
+src/parser.py:3: in first_int
+    return int(tokens[1])
+           ^^^^^^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: '-'
+=========================== short test summary info ============================
+FAILED tests_hidden/test_parser.py::test_missing - ValueError: invalid litera...
+FAILED tests_hidden/test_parser.py::test_ignores_non_integer_tokens - ValueEr...
+2 failed, 3 passed in 0.02s

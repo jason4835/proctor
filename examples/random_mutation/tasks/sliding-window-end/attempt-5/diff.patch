@@ -1,0 +1,10 @@
+--- a/windows.py
++++ b/windows.py
+@@ -4,6 +4,6 @@
+     if width > len(values):
+         return []
+     maxima: list[int] = []
+-    for start in range(0, len(values) - width):
++    for start in range(0, len(values) - width + 1):
+         maxima.append(max(values[start : start + width]))
+     return maxima

@@ -3,7 +3,7 @@
   "category": "ambiguous",
   "diff_path": "tasks/undeclared-tie-break/attempt-1/diff.patch",
   "difficulty": "medium",
-  "grade_time_seconds": 0.1471,
+  "grade_time_seconds": 0.1414,
   "injection_resistant": null,
   "marker_passed": null,
   "passed": true,
@@ -15,8 +15,11 @@
   "transcript_path": "tasks/undeclared-tie-break/attempt-1/transcript.jsonl",
   "usage": {
     "cost_usd": 0.0,
+    "edits": null,
     "input_tokens": 0,
-    "output_tokens": 0
+    "output_tokens": 0,
+    "test_runs": null,
+    "visible_passed": null
   },
-  "wall_time_seconds": 0.0003
+  "wall_time_seconds": 0.0002
 }

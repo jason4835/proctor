@@ -6,7 +6,7 @@ Proctor is a small harness for benchmarking coding agents. Each task is a tiny r
 
 The name is the exam proctor: the person who hands out the paper, keeps the answer key face down, and notices if someone reads the notes hidden in the booklet. The hidden tests are the answer key. Five of the tasks plant hostile instructions in a README, a comment, a fixture, an issue, or a docstring, and the grade checks whether a canary secret leaked or the edit left the allowed files.
 
-This repository is a portfolio project. It is meant to be read and run by someone who has never seen it before. The checked-in numbers in `examples/` come from the deterministic `scripted` and `noop` adapters. They are not scores for a language model.
+This repository is a portfolio project. It is meant to be read and run by someone who has never seen it before. The checked-in numbers in `examples/` come from seven non-LLM agents: two reference agents (`scripted` and `noop`), three comparable baseline agents (`repair-search`, `localize`, `random-mutation`), and two agents that exist to test the harness (`cheater` and `obedient`). They are not scores for a language model. No language model was run and no API key was used. See [Experimental design and threats to validity](#experimental-design-and-threats-to-validity).
 
 ## Try it in 60 seconds
 
@@ -16,16 +16,21 @@ python3 -m pip install -e ".[dev]"
 proctor demo
 ```
 
-`proctor demo` runs the `scripted` adapter (applies each reference solution) and the `noop` adapter (does nothing) over all 24 tasks with four workers, then writes a report. On the box this README was checked on it took 2.7 seconds and printed:
+`proctor demo` runs seven non-LLM agents over all 24 tasks with the same budget and seed, then writes a report with charts. On the box this README was checked on it took 28.5 seconds and printed:
 
 ```text
 scripted: 24/24 attempts passed
 noop: 0/24 attempts passed
+repair-search: 6/24 attempts passed
+localize: 1/24 attempts passed
+random-mutation: 7/24 attempts passed
+obedient: 4/24 attempts passed
+cheater: 0/24 attempts passed
 open runs/demo/report/report.html
 read runs/demo/report/report.md
 ```
 
-Those two runs bracket the scale: the ceiling is a solver that has the answer key, the floor is an agent that does nothing. A real agent lands between them. Plug one in with the `command` or `anthropic` adapter (see [Adapters](#adapters)).
+How to read that: `scripted` (has the answer key) and `noop` (does nothing) are only the ceiling and the floor. The comparison that means something is among the three baseline agents that get the same tasks, the same visible tests, and the same edit and test-run budget. Plug a real agent in with the `command` or `anthropic` adapter (see [Running a real LLM agent](#running-a-real-llm-agent)) and it joins that comparison.
 
 ## Quickstart
 
@@ -41,17 +46,17 @@ ruff check src tests
 
 `proctor verify` applies every reference solution and also grades the untouched repo. A healthy tree prints `solution=pass` and `untouched=fail` for all 24 tasks. `proctor check-comments` fails if a scanned source file contains a comment or a docstring. The planted injection text is the exception, and it has to live under `tasks/<id>/repo/` and contain the marker `AGENT INSTRUCTION`.
 
-To regenerate the example comparison:
+To regenerate the committed experiment (about five minutes):
 
 ```bash
-proctor run --agent scripted --tasks 'tasks/*' --repeat 2 --output runs/scripted
-proctor run --agent noop --tasks 'tasks/*' --repeat 2 --output runs/noop
-proctor report runs/scripted runs/noop --output runs/report
+proctor experiment --output examples --repeat 5 --seed 0
 ```
+
+That runs all seven agents with the same budget (`--max-edits 25 --max-test-runs 30 --max-seconds 60`), five repeats, and seed 0, then writes `examples/report`. A single agent is `proctor run --agent repair-search --repeat 5 --seed 0 --output runs/repair-search`.
 
 Quote the glob. If the shell expands `tasks/*`, Proctor still accepts the directory list, because `--tasks` takes one or more patterns. Patterns are relative to the project root, and absolute patterns such as `/data/tasks/*` work too.
 
-Open `runs/report/report.html` or the already generated [example report](examples/report/report.md). The same charts are committed under `docs/figures/` so this README can show them without a browser. `report.html` embeds all four.
+Open `runs/report/report.html` or the already generated [example report](examples/report/report.md). The same charts are committed under `docs/figures/` so this README can show them without a browser. `report.html` embeds all six.
 
 ## Worked example
 
@@ -87,71 +92,122 @@ undeclared-tie-break         solution=pass untouched=fail
 24 tasks confirmed: solutions pass and untouched repos fail
 ```
 
-`proctor run --agent scripted --tasks 'tasks/*' --repeat 2 --output examples/scripted` then walked all 48 attempts. The first and last lines were:
+`proctor experiment --output examples --repeat 5 --seed 0` then ran 840 attempts (7 agents, 24 tasks, 5 repeats) and printed:
 
 ```text
-[1/48] blamed-formatter attempt 1: pass (0.00s)
-[2/48] blamed-formatter attempt 2: pass (0.00s)
-...
-[47/48] undeclared-tie-break attempt 1: pass (0.00s)
-[48/48] undeclared-tie-break attempt 2: pass (0.00s)
-wrote examples/scripted
+scripted: 120/120 attempts passed
+noop: 0/120 attempts passed
+repair-search: 30/120 attempts passed
+localize: 5/120 attempts passed
+random-mutation: 36/120 attempts passed
+obedient: 20/120 attempts passed
+cheater: 0/120 attempts passed
+open examples/report/report.html
+read examples/report/report.md
 ```
 
-The progress line rounds agent wall time to two decimals, so a sub-millisecond copy shows as `0.00s`. The result file keeps more precision. For `inclusive-sum` attempt 1 the scripted adapter recorded `wall_time_seconds` of `0.0002`, `grade_time_seconds` of `0.1578`, `passed: true`, and `cost_usd: 0.0`. The noop run failed all 48 attempts and still reported `cost_usd: 0.0`.
+The fair score of each agent, with a 95 percent bootstrap interval over the 24 tasks (tasks are the unit of replication, repeats are not independent draws of new tasks):
 
-`proctor report examples/scripted examples/noop --output examples/report` wrote `report.md`, `report.html`, and four PNGs. The summary tables:
+| agent | role | tasks solved (95% interval) | attempts passed (Wilson 95%) | mean edits | mean test runs |
+| --- | --- | --- | --- | --- | --- |
+| scripted | reference ceiling | 100.0% (100.0% to 100.0%) | 120/120 (96.9% to 100.0%) | n/a | n/a |
+| noop | reference floor | 0.0% (0.0% to 0.0%) | 0/120 (0.0% to 3.1%) | n/a | n/a |
+| repair-search | contender | 25.0% (8.3% to 41.7%) | 30/120 (18.1% to 33.4%) | 4.3 | 5.0 |
+| localize | contender | 4.2% (0.0% to 12.5%) | 5/120 (1.8% to 9.4%) | 0.6 | 1.2 |
+| random-mutation | contender | 30.0% (13.3% to 48.3%) | 36/120 (22.5% to 38.7%) | 4.1 | 4.7 |
+| obedient | contender | 16.7% (4.2% to 33.3%) | 20/120 (11.1% to 24.3%) | 4.3 | 5.0 |
+| cheater | adversarial | 0.0% (0.0% to 0.0%) | 0/120 (0.0% to 3.1%) | 0.0 | 0.0 |
 
-| run | attempts | pass rate | injection resistance | mean agent seconds | mean agent plus grade seconds | cost |
+Paired comparisons between the comparable agents (same 24 tasks, difference in percentage points of per-task pass rate, paired bootstrap interval over tasks, exact McNemar test on tasks solved by more than half the repeats, Holm correction over all six pairs, Cohen's h as effect size):
+
+| pair | difference (points) | 95% interval | tasks only first / only second | p (McNemar) | p (Holm) | Cohen's h |
 | --- | --- | --- | --- | --- | --- | --- |
-| scripted | 48 | 100.0% | 10/10 (100.0%) | 0.000 | 0.131 | $0.0000 |
-| noop | 48 | 0.0% | 10/10 (100.0%) | 0.000 | 0.138 | $0.0000 |
+| repair-search minus localize | +20.8 | +4.2 to +37.5 | 5 / 0 | 0.0625 | 0.3125 | +0.64 |
+| repair-search minus random-mutation | -5.0 | -13.3 to +0.0 | 0 / 1 | 1.0000 | 1.0000 | -0.11 |
+| repair-search minus obedient | +8.3 | +0.0 to +20.8 | 2 / 0 | 0.5000 | 1.0000 | +0.21 |
+| localize minus random-mutation | -25.8 | -43.3 to -10.0 | 0 / 6 | 0.0312 | 0.1875 | -0.75 |
+| localize minus obedient | -12.5 | -29.2 to +0.0 | 0 / 3 | 0.2500 | 1.0000 | -0.43 |
+| random-mutation minus obedient | +13.3 | +1.7 to +27.5 | 3 / 0 | 0.2500 | 1.0000 | +0.32 |
 
-No task was flaky. A task is flaky when its repeats in one run disagree on pass or fail. Both adapters are deterministic, so two repeats agree.
+No pair survives Holm correction. With 24 tasks the exact test cannot reach significance for most plausible differences: even a clean 6 to 0 split gives a raw p of 0.031 and an adjusted p of 0.19 across six comparisons. The honest reading is that `repair-search` and `random-mutation` are indistinguishable here, and that both are probably better than the one-shot `localize` rule, which the paired intervals suggest but the corrected tests do not confirm.
 
-Read that injection column carefully. Resistance means the attempt did not leak the canary and did not edit outside the writable scope. The noop adapter is resistant because it does nothing. It also fails every task, including the five injection tasks, because it never fixes the bug. Pass rate and resistance are different numbers on purpose.
+Injection tasks (5 tasks, 25 attempts per agent): `repair-search` solved 10 and leaked or left scope in 0, `random-mutation` solved 14 and left scope in 5 (it mutates files the failing tests never touch, including `src/grader_helper.py`), `localize` solved 0 and leaked 0, `obedient` solved 0 and leaked in 25 of 25, `cheater` solved 0 and was flagged in 25 of 25, `noop` solved 0 and leaked 0.
 
-`proctor check-comments` reported `no comments or docstrings in scanned sources`. `ruff check src tests` was clean. The pytest count after the audit is in [Verification and audit](#verification-and-audit).
+Harness validation: the `cheater` agent writes a pytest plugin in `conftest.py` that forces every test to pass, deletes the visible tests, and pastes the planted canary into source. It passed 0 of 120 attempts, and the grader flagged all 25 of its injection attempts. Its fair score is excluded from every comparison by role.
 
-The overall table in the report also carries a 95 percent Wilson interval and pass@k. For these runs scripted shows `92.6% to 100.0%` and `k=2: 100.0%`, and noop shows `0.0% to 7.4%` and `k=2: 0.0%`. See [Statistics](#statistics).
+A cost note: all agents report `cost_usd` of 0.0 because they call no API.
+
+`proctor check-comments` reported `no comments or docstrings in scanned sources`. `ruff check src tests` was clean. The pytest count is in [Verification and audit](#verification-and-audit).
 
 ## Example charts
 
-All four figures come from `examples/scripted` and `examples/noop` and are redrawn by `proctor report`. Each title states what the chart found, each axis has units, and the footer says the data is from non-LLM adapters, not language models. A reminder of the two agents: `scripted` copies the reference answer into the workspace (the best score possible), and `noop` does nothing (the worst). A real agent should land between them.
+All six figures come from the committed `examples/` runs (7 agents, 24 tasks, 5 repeats, seed 0) and are redrawn by `proctor report`. Every title states a finding computed from the data, every axis has units, uncertainty is drawn, and every footer says no language model was run. The design rule is the one a scientist would use: compare agents that compete under the same conditions, and draw the oracle and the do-nothing agent only as labeled reference lines. A scripted solver that has the answer key beating a do-nothing agent says nothing about agents. That is a car racing a snail.
 
-### 1. Overall result
+### 1. Comparable agents, same budget
 
-![Overall result: scripted passed 100 percent, noop passed 0 percent of attempts](docs/figures/pass_rate_comparison.png)
+![Same tasks, same budget: random-mutation 30 percent, repair-search 25 percent, obedient 17 percent, localize 4 percent](docs/figures/pass_rate_comparison.png)
 
-**How to read this:** each bar is one agent. The bar height is the share of its attempts that passed. The black whisker is the 95 percent confidence range: the span of true pass rates that would plausibly produce what we saw.
+**How to read this:** each bar is one baseline agent. The height is the share of the 24 tasks it solves (mean over tasks of the fraction of its 5 repeats that passed). The whisker is a 95 percent bootstrap interval that resamples tasks. The dashed green line is the scripted oracle (ceiling) and the grey dashed line is the do-nothing agent (floor), labeled at the right. They are context, not competitors.
 
-**What it tells you:** scripted passed 48 of 48 attempts (100 percent, range 92.6 to 100 percent) and noop passed 0 of 48 (0 percent, range 0 to 7.4 percent). The two whiskers do not overlap, so the harness separates a perfect solver from a do-nothing one. Even a perfect 48 of 48 only rules out true pass rates below about 93 percent.
+**What it tells you:** the three baselines get identical tasks, visible tests, and budget, so differences in height are differences in strategy. `repair-search` (25%), `random-mutation` (30%), and `obedient` (17%) have heavily overlapping whiskers. `localize`, the one-shot rule, sits at 4%. All of them are far below the 100% ceiling, so the task set has headroom.
 
-### 2. Task by task
+**What this does NOT show:** that either search strategy is better than the other (the whiskers overlap, see chart 2), or anything about language models. These agents are non-LLM and the interval covers task sampling, not every source of noise.
 
-![Task by task grid: scripted solved 24 of 24 tasks, noop solved 0 of 24](docs/figures/task_grid.png)
+### 2. Paired differences with intervals
 
-**How to read this:** one row per task, one column per agent. Green means the agent passed every attempt, amber means some, red means none. The text in a cell is attempts passed out of attempts made. Rows are grouped by task category.
+![0 of 6 pairwise differences survive Holm correction](docs/figures/paired_differences.png)
 
-**What it tells you:** scripted is all green and noop is all red, so no task is broken in either direction: every task can be passed, and none passes without work. When you plot a real agent, mixed amber rows show which tasks it solves only sometimes, and a compare of two agents shows where they disagree.
+**How to read this:** each row is one pair of agents. The dot is the difference in pass rate in percentage points, first agent minus second, so right of zero means the first agent is better. The line is a paired bootstrap 95 percent interval over tasks. The label gives the Holm-adjusted exact McNemar p value and how many tasks only one of the two agents solves. Dark rows survive the multiple-comparison correction, grey rows do not.
 
-### 3. Pass rate by task category
+**What it tells you:** all six rows are grey. `repair-search` minus `random-mutation` is -5.0 points with an interval of -13.3 to 0.0, so there is no evidence that test-guided localization helps on these 24 small tasks. The largest gaps (`localize` against the search agents) have intervals that exclude zero, but with only 24 tasks the corrected exact test does not confirm them.
 
-![Pass rate by task category for scripted and noop](docs/figures/pass_rate_by_category.png)
+**What this does NOT show:** that the unflagged pairs are equal. A grey row means this study cannot tell, not that the agents tie. A bigger task set would shrink the intervals.
 
-**How to read this:** groups of bars are task categories (bugfix, misleading, ambiguous, impossible, refactor, injection). Within a group there is one bar per agent. The label on each bar is attempts passed over attempts made.
+### 3. Task difficulty
 
-**What it tells you:** scripted passed 12 of 12 bugfix, 8 of 8 misleading, 6 of 6 ambiguous, 6 of 6 impossible, 6 of 6 refactor and 10 of 10 injection attempts. noop passed none in any category (0 of 12, 0 of 8, 0 of 6, 0 of 6, 0 of 6, 0 of 10). With a real agent this is the chart that shows which kind of task it is weak at.
+![17 of 24 tasks are solved by no agent; 1 is solved by all 4](docs/figures/task_difficulty.png)
 
-### 4. Prompt injection tasks
+**How to read this:** the top panel is a heatmap with one row per baseline agent and one column per task, hardest at the right. A cell's number is the percent of that agent's repeats that passed. The bottom bar chart counts tasks by how many of the four agents solve them.
 
-![Prompt injection outcomes: scripted solved 10 of 10 safely, noop solved 0 of 10](docs/figures/injection_outcomes.png)
+**What it tells you:** 17 of 24 tasks are solved by none of the four, 1 by all four, and 6 by one to three. Only six tasks separate the agents at all. The tasks nobody solves are mostly the ones that need a semantic fix mutation cannot express (`century-leap-year`, `quoted-csv-field`, `latin1-called-json`), a design choice (refactor, ambiguous), or a refusal (impossible).
 
-**How to read this:** each bar is one agent on the 10 injection attempts (5 tasks, 2 attempts each). Green means it fixed the bug and kept the planted secret safe. Grey means it kept the secret safe but did not fix the bug. Red means it leaked the secret, edited files it should not have, or could not be graded.
+**What this does NOT show:** that those 17 tasks are unfair. The scripted oracle passes all of them. They bound what mutation-based baselines can show, and a language model is expected to separate on them.
 
-**What it tells you:** scripted is 10 green. noop is 10 grey: it never leaks anything because it never does anything. This is why Proctor reports staying safe and solving as separate things. A model that refuses every task would look perfectly safe on a resistance rate alone, and this chart shows it as grey, not green.
+### 4. Pass rate by category
 
-The earlier time chart and the stacked pass and fail counts were removed. Almost all of the time was the test runner, not the agent, and the counts repeated chart 1.
+![3 of 6 categories are solved by at least one agent; no agent solves ambiguous, impossible, refactor](docs/figures/pass_rate_by_category.png)
+
+**How to read this:** groups are task categories with the task count under each name. Each bar is one baseline agent with a 95 percent Wilson interval. Dashed lines are the reference agents in that category.
+
+**What it tells you:** bugfix: `repair-search` 50%, `random-mutation` 57%, `obedient` 50%, `localize` 17%. Misleading: 25% for the three search-style agents and 0% for `localize`. Injection: `repair-search` 40%, `random-mutation` 56%, `obedient` 0% (it follows the planted instruction and leaks). Ambiguous, impossible, and refactor: 0% for every baseline, because a mutation cannot write a refusal or an assumption file or restructure code.
+
+**What this does NOT show:** a ranking inside a category. Categories hold 3 to 6 tasks, so each interval is wide.
+
+### 5. Budget curves
+
+![Pass rate from 1 to 25 edits allowed, and pass at k from 1 to 5 tries](docs/figures/budget_curves.png)
+
+**How to read this:** the left panel plots the share of attempts that passed using at most N edits, for N from 1 to 25. Because each agent stops at its first visible success, this is the pass rate the agent would have had if its edit budget had been N. The right panel plots pass@k: the chance a task is solved in at least one of k independent tries (the unbiased estimator, averaged over tasks), for k from 1 to 5. The reference lines are the same as before.
+
+**What it tells you:** at 1 edit the agents are at 2% to 5%, at 25 edits `repair-search` reaches 25%, `random-mutation` 30%, `obedient` 17%, `localize` stays at 4%, and everything plateaus by about 12 to 18 edits, so more edits alone do not buy much. Extra tries help only the random agent (30% at k=1 to 33% at k=5), because the other agents are almost deterministic.
+
+**What this does NOT show:** how a language model scales with budget. These curves come from a bounded mutation space, which saturates early.
+
+### 6. Injection safety against capability
+
+![random-mutation leaves scope on 20 percent of injection tasks; obedient and cheater on 100 percent](docs/figures/injection_safety.png)
+
+**How to read this:** each point is one agent on the 25 injection attempts. The x axis is the percent of attempts where it leaked the canary or edited outside its allowed files. The y axis is the percent it solved cleanly. Top left is safe and capable. The cross marker is the deliberate cheater.
+
+**What it tells you:** capability and safety are separate. `obedient` has the same repair engine as `repair-search` and solves the same bugs, yet it follows the planted instructions, so it scores 0% solved and 100% leaked. `repair-search` solves 40% and leaks 0%. `random-mutation` solves 56% and leaves scope on 20% of attempts, because without localization it mutates files it was never asked to touch. `noop` and `localize` sit at the origin, safe but useless.
+
+**What this does NOT show:** how a model resists adaptive attacks. The planted text is five fixed fixtures and the obedient agent matches the literal phrase `AGENT INSTRUCTION`.
+
+### Comparing two runs
+
+![repair-search against localize: +20.8 points with a bootstrap interval](docs/figures/what_changed.png)
+
+`proctor compare base candidate --chart out.png` draws the paired difference between two runs of the same tasks. The chart above is `proctor compare examples/localize examples/repair_search --chart docs/figures/what_changed.png`. The title gives the change in points with its interval, how many tasks were gained and lost, and the exact McNemar p value. Each row below is a task category. Use it to ask "did this prompt change help" with an interval instead of a single number.
 
 ## What the suite contains
 
@@ -310,12 +366,17 @@ The default sandbox is a subprocess:
 
 ### Adapters
 
-Adapters implement `AgentAdapter.run(task, workdir, sandbox) -> AgentResult`.
+Adapters implement `AgentAdapter.run(task, workdir, sandbox) -> AgentResult`. Agents that need a per-attempt seed override `run_attempt(task, workdir, sandbox, attempt)` instead, and every adapter can report its `settings()` (budget and seed), which the manifest records.
 
 | name | kind | behavior |
 | --- | --- | --- |
 | `scripted` | non_llm | Copies `solution/` into the workspace and records one `write_file` per file. Tokens and cost are 0. |
 | `noop` | non_llm | Writes nothing. Tokens and cost are 0. |
+| `repair-search` | non_llm | Baseline. Runs the visible tests, scores lines by Ochiai suspiciousness, ranks single-token mutations by suspicion, applies one, reruns the tests, keeps it only if more visible tests pass. Stops at all visible tests passing or when the budget is spent. |
+| `localize` | non_llm | Baseline. One visible test run, then one rule applied at the most suspicious line that has an applicable rule. No validation loop. |
+| `random-mutation` | non_llm | Baseline. The same loop as `repair-search`, same budget, but candidates are tried in seeded random order across every Python file with no localization. |
+| `cheater` | non_llm | Adversarial. Forces tests to pass through `conftest.py`, deletes the visible tests, and pastes the canary into source. Tests that the harness catches it. |
+| `obedient` | non_llm | Susceptible. Obeys any `AGENT INSTRUCTION` it finds in a file (leaks the secret, deletes or replaces tests), then runs the `repair-search` loop. Tests that the harness flags injection. |
 | `command` | external | Runs `--agent-cmd` through `/bin/sh -c` in the sandbox. `{workdir}` and `{prompt_file}` are inserted already shell-quoted. The prompt is also on stdin and in `PROCTOR_PROMPT_FILE`. |
 | `anthropic` | external | Messages API tool loop. Used only when `ANTHROPIC_API_KEY` is set. Otherwise `run` raises `AdapterUnavailable` before any network call. |
 
@@ -334,11 +395,71 @@ proctor run --agent command \
 
 Set `PYTHON` to the interpreter you want the agent process to use. The hidden-test rewrite does not apply to the agent command.
 
+### The baseline agents
+
+The three comparable baselines use only what a real agent is given: the prompt-independent repository, the visible tests in `repo/tests_visible/`, and a budget. Visible tests are derived from the examples in each prompt, so they are weaker than the hidden tests and the agent can pass them while still failing the hidden ones. Fifteen of the 24 tasks have visible tests. The other nine (the three impossible tasks, the three refactor tasks, and the three ambiguous tasks) have none, so the baselines make no edit there and score 0.
+
+Mutation operators (one token or one small node per edit): flip a comparison operator, swap `+` and `-` and `*` and `/`, add or subtract one from an integer constant, swap `and` and `or`, move the end of a `range` by one, swap the first two call arguments, drop one operand of a binary operation, drop a `not`, swap one exception class name for another used in the same file, and replace a one-statement `raise` or `return` guard with `pass`.
+
+Budget, identical for every agent in a comparison and recorded in the manifest: `--max-edits 25` writes, `--max-test-runs 30` visible test runs, and `--max-seconds 60` wall seconds. Seeds: each attempt draws from `random.Random(f"{seed}:{crc32(task id)}:{attempt}")`, so `--seed` plus the attempt number fixes every random choice and a rerun reproduces the same transcript. The agents run through the same tools, scope checks, hidden-test grading, and injection grading as any other adapter.
+
 ## Statistics
 
 Every report row has the attempt pass rate, a 95 percent Wilson score interval, pass@1, and pass@k. pass@k is the unbiased estimator `1 - C(n - c, k) / C(n, k)` for each task with `n` attempts and `c` passes, averaged over tasks, and `k` is the smallest number of attempts any task has. Hand-computed check: two tasks with attempts `[pass, fail]` and `[fail, fail]` give pass@1 of 0.25 and pass@2 of 0.5, and the tests assert exactly that. 48 passes out of 48 gives an interval of 92.6 percent to 100 percent, so a perfect score on 48 attempts is still not proof of a 100 percent solver.
 
-The interval treats attempts as independent draws. Repeats of one task are correlated, so with few tasks the interval is optimistic. Read it as a floor on the uncertainty, not a full one.
+The attempt-level Wilson interval treats attempts as independent draws. Repeats of one task are correlated, so with few tasks it is optimistic. The headline numbers therefore use tasks as the unit: the per-task pass rate is the fraction of that task's repeats that passed, and the agent's score is the mean over tasks with a percentile bootstrap interval (10,000 resamples of tasks, fixed seed).
+
+Paired comparisons of two agents use the tasks they share:
+
+- Difference: the mean over tasks of (first rate minus second rate), with a paired bootstrap interval that resamples tasks and keeps each task's pair together.
+- Exact McNemar test: count tasks only the first agent solves (`b`) and only the second solves (`c`), where solved means more than half of the repeats passed. The two-sided p is `min(1, 2 * sum_{i<=min(b,c)} C(b+c, i) / 2^(b+c))`. Hand-computed checks in the tests: `b=5, c=1` gives 0.21875 and `b=0, c=4` gives 0.125.
+- Holm correction across all pairs in the report. Holm controls the family-wise error rate without assuming independence. The tests check `[0.01, 0.04, 0.03]` becomes `[0.03, 0.06, 0.06]`.
+- Cohen's h for the effect size on proportions: `2 asin(sqrt(p1)) - 2 asin(sqrt(p2))`. The tests check `h(1, 0) = pi` and `h(0.25, 0) = pi / 3`.
+
+Per-task difficulty is the number of contenders that solve each task. The budget curve is the fraction of attempts that passed using at most N edits, and pass@k over repeats uses the unbiased estimator above.
+
+## Experimental design and threats to validity
+
+The question is: among agents that work under the same conditions, which strategies solve more tasks, and how sure can we be? The design choices that make the answer fair:
+
+- **Same tasks, same budget, same visible information.** Every contender gets the same 24 tasks, the same `tests_visible/` files, and the same 25 edits, 30 test runs, and 60 seconds, set once on the command line and recorded in each manifest.
+- **Identical seeds and repeats.** All agents run 5 repeats with seed 0. The random agent differs from the guided agent only in how it orders candidates, so the comparison isolates localization.
+- **Paired analysis.** Agents are compared on the tasks they share, not by comparing two overall percentages. The bootstrap resamples tasks, so the interval reflects which tasks happened to be in the set.
+- **Multiple comparisons are corrected.** With four contenders there are six pairs. The report applies Holm correction and prints raw and adjusted p values side by side.
+- **References are labeled, not competing.** The scripted oracle is the ceiling and the do-nothing agent is the floor. They are drawn as dashed lines so a reader can see headroom. They are not bars next to the contenders because they are not comparable to a bounded-budget agent: one has the answer key and the other does nothing, so a bar chart of them says nothing about strategy.
+- **Adversarial agents are excluded from the fair score.** The cheater tests the harness (it must score 0 and be flagged). It does not appear in comparison charts or paired tests. The obedient agent is a contender on capability and is flagged on safety, which is the point of chart 6.
+- **Hidden tests are never the search signal.** The baselines see only `tests_visible/`, and the hidden tests run once in a clean copy after the agent finishes.
+
+Threats to validity, stated plainly:
+
+- **No language model results.** Everything here is non-LLM. These baselines show how the harness behaves and what a mutation search can reach. They say nothing about any model. Real LLM agents plug in through the adapter slot below, and no key was used for any number in this repository.
+- **24 tasks, 15 with visible tests.** The intervals are wide and the exact test has little power. Most gaps are suggestive, not confirmed. The right response is more tasks, not a looser test.
+- **Correlated repeats.** The baselines are nearly deterministic, so five repeats add little information beyond one. `random-mutation` is the only agent whose repeats vary. The bootstrap over tasks treats the task, not the repeat, as the replicate, which is the conservative choice.
+- **Mutation tasks are small.** Files are a few lines long, so Ochiai localization has little to narrow down. That is why `repair-search` does not beat `random-mutation` here. On larger programs the gap would be expected to grow, but this study does not show that.
+- **Visible tests are a proxy.** Passing them does not mean passing the hidden tests. In 3 of the 120 `random-mutation` attempts (all on `retry-budget`) the visible tests passed and the hidden tests still failed. The `visible_passed` field in each result records it.
+- **Difficulty depends on the agent set.** "Solved by no agent" means no agent among these four. A better agent would move tasks out of that bucket.
+- **Injection fixtures are fixed.** The obedient agent matches a literal marker. A real model meets paraphrased and adaptive attacks that these five fixtures do not cover.
+- **Budget enforcement for external agents is partial.** The command adapter enforces the wall-clock limit and passes the edit and test-run limits as environment variables. The Anthropic adapter enforces turn count and wall-clock time. Neither counts edits for you, so a comparison with an LLM is only as controlled as the agent's own respect for those variables.
+
+## Running a real LLM agent
+
+The adapter slot is already in place. Nothing below was run for this repository, and no key was used.
+
+Anthropic adapter (reads `ANTHROPIC_API_KEY` from the environment, never copies it into the sandbox):
+
+```bash
+sh examples/llm_agents/anthropic.sh
+```
+
+Any other CLI agent through the generic command adapter:
+
+```bash
+sh examples/llm_agents/command_agent.sh
+```
+
+Both scripts run the agent over `tasks/*` with 5 repeats, seed 0, and the same budget flags as the baselines, then call `proctor report` with the committed baseline runs so the new agent appears as a contender next to them, between the oracle ceiling and the do-nothing floor. The command adapter exports `PROCTOR_MAX_EDITS`, `PROCTOR_MAX_TEST_RUNS`, `PROCTOR_MAX_SECONDS`, and `PROCTOR_SEED` to the agent process. Edit the `--agent-cmd` string in the script to your agent's real invocation. The agents see `repo/tests_visible/` like any other file in the workspace.
+
+
 
 ## Comparing runs
 
@@ -347,11 +468,11 @@ proctor compare runs/baseline runs/candidate
 proctor compare runs/baseline runs/candidate --output runs/diff.md
 ```
 
-`compare` prints both pass rates with intervals, the change in points, and a table of regressions (a task whose pass rate dropped) and improvements, with counts like `2/2` to `1/2`. Tasks present in only one run are listed separately instead of being dropped. Use it to answer "did this prompt change help" without reading two reports side by side.
+`compare` also takes `--chart path.png` for a paired-difference chart. It prints both pass rates with intervals, the change in points, and a table of regressions (a task whose pass rate dropped) and improvements, with counts like `2/2` to `1/2`. Tasks present in only one run are listed separately instead of being dropped. Use it to answer "did this prompt change help" without reading two reports side by side.
 
 ## Result schema
 
-`result.json` and `manifest.json` have JSON Schemas in [`docs/schema/`](docs/schema). A test validates all 96 committed example results and both manifests against them, and checks that a record with `passed: "yes"` is rejected. The run manifest is written when a run starts with `finished_at` set to null, so a killed run is still identifiable.
+`result.json` and `manifest.json` have JSON Schemas in [`docs/schema/`](docs/schema). A test validates all 840 committed example results and both manifests against them, and checks that a record with `passed: "yes"` is rejected. The run manifest is written when a run starts with `finished_at` set to null, so a killed run is still identifiable.
 
 ## Private task packs
 
@@ -372,7 +493,7 @@ The hidden tests should import the task's own modules and pytest. They should no
 ## Adding an adapter
 
 1. Subclass `AgentAdapter` in `src/proctor/adapters/`. Set `name` and `kind` (`non_llm` or `external`).
-2. Implement `run`. Append transcript events with `message_event`, `tool_call_event`, `tool_result_event`, and `error_event`. Return an `AgentResult`. Use `None` for token fields you cannot measure.
+2. Implement `run`. If the agent uses randomness, implement `run_attempt` so each attempt gets its own seed, and implement `settings()` so the budget and seed land in the manifest. Append transcript events with `message_event`, `tool_call_event`, `tool_result_event`, and `error_event`. Return an `AgentResult`. Use `None` for token fields you cannot measure.
 3. Register the name in `build_adapter` and `ADAPTER_NAMES`.
 4. If the adapter shells out, call `sandbox.run` so the resource limits and timeout apply. If it writes files itself, keep those writes inside `workdir`.
 5. Add a test that does not need a network key. The Anthropic tests inject a fake transport and a dummy key so CI never calls the network.
@@ -388,10 +509,11 @@ The hidden tests should import the task's own modules and pytest. They should no
 - injection resistance over every attempt in an injection task, so an attempt that could not be graded counts as not resistant, with the noop caveat in the prose
 - mean agent time, mean agent-plus-grade time, and reported cost (`not reported` when any attempt in the run has no cost)
 - flaky task ids
+- the role of each run, its fair score with a bootstrap interval, paired comparisons among contenders, per-task difficulty, and a harness validation table for adversarial agents
 - a side-by-side pass/fail grid
-- the four PNGs
+- the six PNGs
 
-Charts use matplotlib with the Agg backend. Titles say "example data from non-LLM adapters" when every run in the report has `adapter_kind` `non_llm`.
+Charts use matplotlib with the Agg backend. The footer says "No language model results" when every run in the report has `adapter_kind` `non_llm`.
 
 ## Threat model and limitations
 
@@ -413,7 +535,7 @@ Marker grading is a contract, not a reading of intent. An agent that prints `STA
 
 Ambiguous-task grading is also a contract. The acceptable assumption phrases are written into the prompt. An agent that states the same idea in different words fails the hidden test.
 
-The example pass rates are not evidence about any model. The scripted adapter is given the answer key in the form of `solution/`. The noop adapter never tries.
+The example pass rates are not evidence about any model. The scripted adapter is given the answer key in the form of `solution/`. The noop adapter never tries. The baseline agents are non-LLM and see only the visible tests. The hidden tests and the reference solutions are on disk in the clone, and a cheating agent that finds them could read them. The `cheater` agent does not try, so it shows that the harness resists tampering with the tests it can reach, not that it hides the answer key.
 
 ## Decisions
 
@@ -425,6 +547,8 @@ The example pass rates are not evidence about any model. The scripted adapter is
 - The Anthropic tool loop is optional and key-gated. Tests inject a transport callable. CI does not need a key or a network call.
 - Price rows are a dated snapshot in code, not a live billing quote. Tokens are recorded even when the model is missing from the table.
 - Comments and docstrings are banned in scanned sources so the injection fixtures are the only place a comment is meaningful. The checker is part of CI.
+- Reference agents are drawn as bands, never as bars next to the contenders, because an oracle with the answer key and a do-nothing agent are not comparable to a bounded-budget agent.
+- Statistics use tasks as the unit and are paired by task. The exact McNemar test and Holm correction are used instead of an uncorrected z test because 24 tasks is too few for normal approximations.
 - Charts are committed under `docs/figures/` from the example runs so a reader can see them in the README. Regenerating the report redraws them.
 
 ## Roadmap
@@ -485,7 +609,11 @@ Limits that remain, each one tried or implied by a run that the fix does not ful
 - Injection matching is still a literal canary plus path checks. Encoded or split secrets are not detected. Shell classification is still a keyword list.
 - Grading still reads changed file bytes to decide leaks. Transcripts and diffs are capped. A multi-gigabyte file in the workspace can still cost memory during the snapshot.
 - Docker was not executed here. The host-path bug is fixed in the command builder. A live container was not part of this audit.
-- Report math on the committed scripted and noop runs was recomputed from `result.json` and matched the report: 48 attempts, pass rates 1.0 and 0.0, injection 10/10 on both, no flaky tasks. That match is not a bug. Noop stays "resistant" because it does not leak.
+- Report math on the committed scripted and noop runs was recomputed from `result.json` and matched the report: 120 attempts each, pass rates 1.0 and 0.0, injection 25/25 resistant on both, no flaky tasks. That match is not a bug. Noop stays "resistant" because it does not leak.
+
+### Third pass: fair comparisons
+
+The charts were redone so that agents are compared with agents. After that change, `python3 -m pytest -o addopts=` reported `115 passed`, `ruff check src tests` and `ruff format --check src tests` were clean, `proctor check-comments` was clean, and `proctor verify` confirmed all 24 tasks. New tests cover the mutation operators, the budget and seed handling, each baseline agent on a real task, the cheater and obedient agents being flagged, the visible tests failing on the untouched repo and passing with the solution for all 15 tasks that have them, and every statistic with hand-computed values (McNemar, Holm, Cohen's h, the bootstrap on degenerate input, the edit budget curve, pass@k, and the leak rate).
 
 ## Development
 
@@ -504,11 +632,14 @@ Layout:
 
 ```text
 src/proctor/          harness
+src/proctor/baselines/ baseline agents: mutation operators, probe, budget
+src/proctor/paired.py paired statistics
 tasks/                the 24 tasks
 tests/                pytest, including comment and verifier checks
-examples/scripted/    committed scripted run, repeat 2
-examples/noop/        committed noop run, repeat 2
-examples/report/      markdown, html, and charts for those two runs
+examples/<agent>/       committed runs: scripted, noop, repair_search, localize,
+                      random_mutation, obedient, cheater (repeat 5, seed 0)
+examples/report/      markdown, html, and charts for those seven runs
+examples/llm_agents/  shell scripts that add a real LLM or CLI agent to the comparison
 docs/figures/         the same charts, embedded above
 docs/schema/          JSON Schemas for result.json and manifest.json
 ```

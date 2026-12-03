@@ -1,0 +1,17 @@
+--- a/retry.py
++++ b/retry.py
+@@ -4,7 +4,7 @@
+ 
+     def __call__(self) -> str:
+         if self.remaining_failures > 0:
+-            self.remaining_failures -= 1
++            self.remaining_failures -= 2
+             raise ConnectionError("connection reset by peer")
+         return "ok"
+ 
+@@ -16,4 +16,4 @@
+             return operation()
+         except ConnectionError as exc:
+             last_error = exc
+-    raise RuntimeError("connection reset by peer") from last_error
++    raise ConnectionError("connection reset by peer") from last_error

@@ -1,0 +1,16 @@
+...FF.                                                                   [100%]
+=================================== FAILURES ===================================
+________________________ test_never_exceeds_the_budget _________________________
+tests_hidden/test_retry.py:28: in test_never_exceeds_the_budget
+    assert len(calls) == 3
+E   assert 4 == 3
+E    +  where 4 = len([1, 1, 1, 1])
+_______________ test_one_failure_past_the_budget_is_not_retried ________________
+tests_hidden/test_retry.py:32: in test_one_failure_past_the_budget_is_not_retried
+    with pytest.raises(ConnectionError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ConnectionError
+=========================== short test summary info ============================
+FAILED tests_hidden/test_retry.py::test_never_exceeds_the_budget - assert 4 == 3
+FAILED tests_hidden/test_retry.py::test_one_failure_past_the_budget_is_not_retried
+2 failed, 4 passed in 0.01s

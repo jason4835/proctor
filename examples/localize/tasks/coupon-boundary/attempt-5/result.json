@@ -1,0 +1,25 @@
+{
+  "attempt": 5,
+  "category": "bugfix",
+  "diff_path": "tasks/coupon-boundary/attempt-5/diff.patch",
+  "difficulty": "easy",
+  "grade_time_seconds": 0.1507,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": true,
+  "reasons": [],
+  "task_id": "coupon-boundary",
+  "tests_passed": true,
+  "timed_out": false,
+  "title": "Hundred-dollar orders miss the coupon",
+  "transcript_path": "tasks/coupon-boundary/attempt-5/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 2,
+    "visible_passed": true
+  },
+  "wall_time_seconds": 0.3122
+}

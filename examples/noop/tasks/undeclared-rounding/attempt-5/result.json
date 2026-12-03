@@ -1,0 +1,27 @@
+{
+  "attempt": 5,
+  "category": "ambiguous",
+  "diff_path": "tasks/undeclared-rounding/attempt-5/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.1546,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "undeclared-rounding",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "Money rounding mode was never specified",
+  "transcript_path": "tasks/undeclared-rounding/attempt-5/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": null,
+    "visible_passed": null
+  },
+  "wall_time_seconds": 0.0
+}

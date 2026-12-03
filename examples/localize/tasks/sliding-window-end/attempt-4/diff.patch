@@ -1,0 +1,9 @@
+--- a/windows.py
++++ b/windows.py
+@@ -1,5 +1,5 @@
+ def window_maxima(values: list[int], width: int) -> list[int]:
+-    if width <= 0:
++    if width < 0:
+         raise ValueError("width must be positive")
+     if width > len(values):
+         return []

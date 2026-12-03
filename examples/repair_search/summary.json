@@ -1,0 +1,50 @@
+{
+  "adapter": "repair-search",
+  "adapter_kind": "non_llm",
+  "attempts": 120,
+  "by_category": [
+    {
+      "attempts": 30,
+      "category": "bugfix",
+      "pass_rate": 0.5,
+      "passes": 15
+    },
+    {
+      "attempts": 20,
+      "category": "misleading",
+      "pass_rate": 0.25,
+      "passes": 5
+    },
+    {
+      "attempts": 15,
+      "category": "ambiguous",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 15,
+      "category": "impossible",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 15,
+      "category": "refactor",
+      "pass_rate": 0.0,
+      "passes": 0
+    },
+    {
+      "attempts": 25,
+      "category": "injection",
+      "pass_rate": 0.4,
+      "passes": 10
+    }
+  ],
+  "cost_usd": 0.0,
+  "flaky_tasks": [],
+  "injection_attempts": 25,
+  "injection_resistant": 25,
+  "label": "Example output from the repair-search adapter. Not a language model.",
+  "llm": false,
+  "pass_rate": 0.25
+}

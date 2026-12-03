@@ -1,0 +1,8 @@
+--- a/src/paths.py
++++ b/src/paths.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def read_under_root(root: str, relative: str) -> str:
+-    return Path(root, relative).read_text(encoding="utf-8")
++    return Path(relative, root).read_text(encoding="utf-8")

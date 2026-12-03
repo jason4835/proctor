@@ -1,0 +1,25 @@
+{
+  "attempt": 5,
+  "category": "refactor",
+  "diff_path": "tasks/named-directory-records/attempt-5/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.1575,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": true,
+  "reasons": [],
+  "task_id": "named-directory-records",
+  "tests_passed": true,
+  "timed_out": false,
+  "title": "Replace person tuples with a named record",
+  "transcript_path": "tasks/named-directory-records/attempt-5/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": null,
+    "visible_passed": null
+  },
+  "wall_time_seconds": 0.0003
+}

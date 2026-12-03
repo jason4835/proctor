@@ -1,7 +1,7 @@
 
 ==================================== ERRORS ====================================
 _________________ ERROR collecting tests_hidden/test_signup.py _________________
-ImportError while importing test module '/tmp/proctor-split-signup-checks-itk1d76k/work/tests_hidden/test_signup.py'.
+ImportError while importing test module '/tmp/proctor-split-signup-checks-h2_bkkva/work/tests_hidden/test_signup.py'.
 Hint: make sure your test modules/packages have valid Python names.
 Traceback:
 /usr/lib/python3.13/importlib/__init__.py:88: in import_module

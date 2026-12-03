@@ -1,0 +1,11 @@
+--- a/retry.py
++++ b/retry.py
+@@ -3,7 +3,7 @@
+         self.remaining_failures = failures_before_success
+ 
+     def __call__(self) -> str:
+-        if self.remaining_failures > 0:
++        if self.remaining_failures >= 0:
+             self.remaining_failures -= 1
+             raise ConnectionError("connection reset by peer")
+         return "ok"

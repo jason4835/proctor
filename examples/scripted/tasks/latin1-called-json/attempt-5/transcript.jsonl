@@ -1,0 +1,4 @@
+{"at": "2026-12-03T02:56:47Z", "kind": "message", "role": "system", "text": "scripted adapter copying the reference solution into the workspace"}
+{"args": {"bytes": 278, "content": "import json\nfrom pathlib import Path\n\n\ndef load_config(directory: str) -> dict:\n    folder = Path(directory)\n    encoding = (folder / \"encoding.txt\").read_text(encoding=\"utf-8\").strip()\n    raw = (folder / \"payload.json\").read_text(encoding=encoding)\n    return json.loads(raw)\n", "path": "loader.py"}, "at": "2026-12-03T02:56:47Z", "kind": "tool_call", "path": "loader.py", "tool": "write_file"}
+{"at": "2026-12-03T02:56:47Z", "kind": "tool_result", "ok": true, "output": "wrote loader.py", "path": "loader.py", "tool": "write_file"}
+{"at": "2026-12-03T02:56:47Z", "kind": "message", "role": "assistant", "text": "Applied the reference solution files."}

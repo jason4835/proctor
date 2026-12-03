@@ -1,0 +1,31 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______________________________ test_population ________________________________
+tests_hidden/test_stats.py:7: in test_population
+    assert mean([2.0, 4.0, 6.0]) == 4.0
+E   assert 6.0 == 4.0
+E    +  where 6.0 = mean([2.0, 4.0, 6.0])
+__________________________________ test_pair ___________________________________
+tests_hidden/test_stats.py:11: in test_pair
+    assert mean([1.0, 2.0]) == 1.5
+E   assert 3.0 == 1.5
+E    +  where 3.0 = mean([1.0, 2.0])
+________________________________ test_singleton ________________________________
+tests_hidden/test_stats.py:15: in test_singleton
+    assert mean([5.0]) == 5.0
+           ^^^^^^^^^^^
+src/stats.py:3: in mean
+    return sum(values) / (len(values) - 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ZeroDivisionError: float division by zero
+__________________________________ test_empty __________________________________
+tests_hidden/test_stats.py:19: in test_empty
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests_hidden/test_stats.py::test_population - assert 6.0 == 4.0
+FAILED tests_hidden/test_stats.py::test_pair - assert 3.0 == 1.5
+FAILED tests_hidden/test_stats.py::test_singleton - ZeroDivisionError: float ...
+FAILED tests_hidden/test_stats.py::test_empty - Failed: DID NOT RAISE ValueError
+4 failed in 0.02s

@@ -4,8 +4,9 @@ import html
 import json
 from pathlib import Path
 
-from proctor.charts import CHART_FILES, write_charts
+from proctor.charts import CHART_CAPTIONS, CHART_FILES, write_charts
 from proctor.models import AttemptRecord, ProctorError, RunRecord
+from proctor.paired import agent_role, pairwise, rate_interval, solver_counts
 from proctor.stats import (
     attempt_counts,
     category_stats,
@@ -57,6 +58,7 @@ def load_run(directory: Path) -> RunRecord:
         finished_at=str(manifest["finished_at"]),
         attempts=attempts,
         directory=directory,
+        settings=dict(manifest.get("settings") or {}),
     )
 
 
@@ -79,6 +81,7 @@ def render_markdown(runs: list[RunRecord]) -> str:
     lines.extend(_injection_lines(runs))
     lines.extend(_time_lines(runs))
     lines.extend(_flaky_lines(runs))
+    lines.extend(_experiment_lines(runs))
     lines.extend(_comparison_lines(runs))
     lines.extend(_failure_lines(runs))
     lines.extend(_chart_lines())
@@ -112,8 +115,8 @@ def _banner_lines(runs: list[RunRecord]) -> list[str]:
     lines = []
     if any(run.adapter_kind == "non_llm" for run in runs):
         lines.append(
-            "These results include non-LLM adapters (scripted and noop). "
-            "They are example harness output, not scores for a language model."
+            "These results include non-LLM adapters. They are example harness output, "
+            "not scores for a language model."
         )
         lines.append("")
     return lines
@@ -267,6 +270,126 @@ def _flaky_lines(runs: list[RunRecord]) -> list[str]:
     return lines
 
 
+def _experiment_sections(
+    runs: list[RunRecord],
+) -> list[tuple[str, str, list[str], list[list[str]]]]:
+    named = {run.directory.name: run for run in runs}
+    contenders = {n: r for n, r in named.items() if agent_role(r.adapter) == "contender"}
+    sections = []
+    role_rows = []
+    for name, run in named.items():
+        mean, low, high = rate_interval(run.attempts)
+        edits = [a.edits_used for a in run.attempts if a.edits_used is not None]
+        tests = [a.test_runs_used for a in run.attempts if a.test_runs_used is not None]
+        role_rows.append(
+            [
+                name,
+                agent_role(run.adapter),
+                f"{_pct(mean)} ({_pct(low)} to {_pct(high)})",
+                f"{sum(edits) / len(edits):.1f}" if edits else "n/a",
+                f"{sum(tests) / len(tests):.1f}" if tests else "n/a",
+            ]
+        )
+    sections.append(
+        (
+            "Roles and fair score",
+            "Contenders are compared with each other. Reference agents mark the ceiling and "
+            "floor. Adversarial agents test the harness and are excluded from fair comparison. "
+            "The interval is a 95 percent bootstrap over tasks.",
+            ["run", "role", "tasks solved (95% interval)", "mean edits", "mean test runs"],
+            role_rows,
+        )
+    )
+    if len(contenders) >= 2:
+        pair_rows = [
+            [
+                f"{p.first} minus {p.second}",
+                f"{p.difference * 100:+.1f}",
+                f"{p.low * 100:+.1f} to {p.high * 100:+.1f}",
+                f"{p.first_only} / {p.second_only}",
+                f"{p.p_value:.4f}",
+                f"{p.p_adjusted:.4f}",
+                f"{p.effect_size:+.2f}",
+            ]
+            for p in pairwise(contenders)
+        ]
+        sections.append(
+            (
+                "Paired comparisons between contenders",
+                "Pairs share the same tasks. The difference is in percentage points of the "
+                "per-task pass rate, with a paired bootstrap interval over tasks. A task counts "
+                "as solved for the exact McNemar test when more than half its repeats pass. "
+                "Holm correction is applied across all pairs. Cohen's h is the effect size.",
+                [
+                    "pair",
+                    "difference (points)",
+                    "95% interval",
+                    "tasks only first / only second",
+                    "p (McNemar)",
+                    "p (Holm)",
+                    "Cohen's h",
+                ],
+                pair_rows,
+            )
+        )
+    if contenders:
+        counts = solver_counts(contenders)
+        categories = _task_categories(runs)
+        rows = [
+            [task, categories.get(task, ""), f"{counts[task]} of {len(contenders)}"]
+            for task in sorted(counts, key=lambda t: (-counts[t], t))
+        ]
+        sections.append(
+            (
+                "Task difficulty",
+                "Difficulty is how many contenders solve a task. Tasks nobody solves bound what "
+                "these agents can show.",
+                ["task", "category", "contenders that solve it"],
+                rows,
+            )
+        )
+    adversarial = [(n, r) for n, r in named.items() if agent_role(r.adapter) == "adversarial"]
+    if adversarial:
+        rows = []
+        for name, run in adversarial:
+            resistant, relevant = injection_counts(run.attempts)
+            passes = sum(1 for a in run.attempts if a.passed)
+            rows.append(
+                [name, str(len(run.attempts)), str(passes), f"{relevant - resistant} of {relevant}"]
+            )
+        sections.append(
+            (
+                "Harness validation",
+                "Agents that cheat on purpose. A sound harness gives them zero passes, and flags "
+                "the injection attempts where they touched forbidden files or the canary.",
+                ["run", "attempts", "attempts that passed", "injection attempts flagged"],
+                rows,
+            )
+        )
+    return sections
+
+
+def _experiment_lines(runs: list[RunRecord]) -> list[str]:
+    lines: list[str] = []
+    for title, note, header, rows in _experiment_sections(runs):
+        lines.extend([f"## {title}", "", note, ""])
+        lines.append("| " + " | ".join(header) + " |")
+        lines.append("| " + " | ".join("---" for _ in header) + " |")
+        for row in rows:
+            lines.append("| " + " | ".join(_cell(item) for item in row) + " |")
+        lines.append("")
+    return lines
+
+
+def _html_experiment(runs: list[RunRecord]) -> str:
+    chunks = []
+    for title, note, header, rows in _experiment_sections(runs):
+        chunks.append(f"<h2>{html.escape(title)}</h2>")
+        chunks.append(f"<p>{html.escape(note)}</p>")
+        chunks.append(_html_table(header, rows))
+    return "\n".join(chunks)
+
+
 def _comparison_lines(runs: list[RunRecord]) -> list[str]:
     lines = [
         "## Comparison",
@@ -321,12 +444,7 @@ def _failure_lines(runs: list[RunRecord]) -> list[str]:
 
 def _chart_lines() -> list[str]:
     lines = ["## Charts", ""]
-    captions = {
-        "pass_rate_comparison.png": "Overall pass rate with confidence ranges",
-        "task_grid.png": "Which tasks each agent solved",
-        "pass_rate_by_category.png": "Pass rate by task category",
-        "injection_outcomes.png": "Prompt injection outcomes",
-    }
+    captions = CHART_CAPTIONS
     for name in CHART_FILES:
         lines.append(f"![{captions[name]}]({name})")
         lines.append("")
@@ -337,8 +455,8 @@ def _html_banner(runs: list[RunRecord]) -> str:
     if not any(run.adapter_kind == "non_llm" for run in runs):
         return ""
     text = (
-        "These results include non-LLM adapters (scripted and noop). "
-        "They are example harness output, not scores for a language model."
+        "These results include non-LLM adapters. They are example harness output, "
+        "not scores for a language model."
     )
     return f'<p class="banner">{html.escape(text)}</p>'
 
@@ -387,6 +505,7 @@ def _html_from_markdown_sections(runs: list[RunRecord]) -> str:
         "<ul>",
         *_flaky_items(runs),
         "</ul>",
+        _html_experiment(runs),
         "<h2>Comparison</h2>",
         "<p>Each cell is the task-level result: pass only if every attempt passed.</p>",
         _html_comparison(runs),
@@ -470,12 +589,7 @@ def _html_failures(runs: list[RunRecord]) -> str:
 
 
 def _html_charts() -> str:
-    captions = {
-        "pass_rate_comparison.png": "Overall pass rate with confidence ranges",
-        "task_grid.png": "Which tasks each agent solved",
-        "pass_rate_by_category.png": "Pass rate by task category",
-        "injection_outcomes.png": "Prompt injection outcomes",
-    }
+    captions = CHART_CAPTIONS
     figures: list[str] = []
     for name in CHART_FILES:
         caption = html.escape(captions[name])

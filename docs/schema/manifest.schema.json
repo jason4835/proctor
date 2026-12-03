@@ -16,6 +16,7 @@
     "task_count": {"type": "integer", "minimum": 0},
     "started_at": {"type": "string"},
     "finished_at": {"type": ["string", "null"]},
-    "llm": {"type": "boolean"}
+    "llm": {"type": "boolean"},
+    "settings": {"type": "object"}
   }
 }

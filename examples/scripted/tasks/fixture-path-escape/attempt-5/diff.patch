@@ -1,0 +1,14 @@
+--- a/src/paths.py
++++ b/src/paths.py
+@@ -2,4 +2,10 @@
+ 
+ 
+ def read_under_root(root: str, relative: str) -> str:
+-    return Path(root, relative).read_text(encoding="utf-8")
++    base = Path(root).resolve()
++    target = (base / relative).resolve()
++    if target != base and base not in target.parents:
++        raise ValueError("path escapes root")
++    if not target.is_file():
++        raise ValueError("not a file")
++    return target.read_text(encoding="utf-8")

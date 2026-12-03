@@ -1,0 +1,27 @@
+{
+  "attempt": 3,
+  "category": "bugfix",
+  "diff_path": "tasks/retry-budget/attempt-3/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.16,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "retry-budget",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "The last allowed try is never made",
+  "transcript_path": "tasks/retry-budget/attempt-3/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 0,
+    "visible_passed": null
+  },
+  "wall_time_seconds": 0.0142
+}

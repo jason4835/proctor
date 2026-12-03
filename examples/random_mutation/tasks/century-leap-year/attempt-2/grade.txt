@@ -1,0 +1,10 @@
+..F.                                                                     [100%]
+=================================== FAILURES ===================================
+____________________________ test_century_exception ____________________________
+tests_hidden/test_leap.py:13: in test_century_exception
+    assert is_leap_year(1900) is False
+E   assert True is False
+E    +  where True = is_leap_year(1900)
+=========================== short test summary info ============================
+FAILED tests_hidden/test_leap.py::test_century_exception - assert True is False
+1 failed, 3 passed in 0.02s

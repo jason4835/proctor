@@ -1,0 +1,27 @@
+{
+  "attempt": 3,
+  "category": "bugfix",
+  "diff_path": "tasks/sliding-window-end/attempt-3/diff.patch",
+  "difficulty": "easy",
+  "grade_time_seconds": 0.1742,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "sliding-window-end",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "The last window is dropped",
+  "transcript_path": "tasks/sliding-window-end/attempt-3/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 2,
+    "visible_passed": false
+  },
+  "wall_time_seconds": 0.3139
+}

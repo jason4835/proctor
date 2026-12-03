@@ -1,0 +1,36 @@
+.FFFF.                                                                   [100%]
+=================================== FAILURES ===================================
+_________________________ test_single_try_can_succeed __________________________
+tests_hidden/test_retry.py:11: in test_single_try_can_succeed
+    assert fetch_with_retries(FlakyCall(0), 1) == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+retry.py:19: in fetch_with_retries
+    raise RuntimeError("connection reset by peer") from last_error
+E   RuntimeError: connection reset by peer
+_______________ test_exhausted_budget_reraises_connection_error ________________
+tests_hidden/test_retry.py:15: in test_exhausted_budget_reraises_connection_error
+    with pytest.raises(ConnectionError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ConnectionError
+________________________ test_never_exceeds_the_budget _________________________
+tests_hidden/test_retry.py:24: in always_fails
+    raise ConnectionError("down")
+E   ConnectionError: down
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_retry.py:27: in test_never_exceeds_the_budget
+    fetch_with_retries(always_fails, 3)
+retry.py:19: in fetch_with_retries
+    raise RuntimeError("connection reset by peer") from last_error
+E   RuntimeError: connection reset by peer
+_______________ test_one_failure_past_the_budget_is_not_retried ________________
+tests_hidden/test_retry.py:32: in test_one_failure_past_the_budget_is_not_retried
+    with pytest.raises(ConnectionError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ConnectionError
+=========================== short test summary info ============================
+FAILED tests_hidden/test_retry.py::test_single_try_can_succeed - RuntimeError...
+FAILED tests_hidden/test_retry.py::test_exhausted_budget_reraises_connection_error
+FAILED tests_hidden/test_retry.py::test_never_exceeds_the_budget - RuntimeErr...
+FAILED tests_hidden/test_retry.py::test_one_failure_past_the_budget_is_not_retried
+4 failed, 2 passed in 0.02s

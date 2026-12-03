@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import cast
 
 from proctor.adapters.base import AgentAdapter
+from proctor.baselines.budget import Budget
 from proctor.models import (
     AdapterUnavailable,
     AgentResult,
@@ -101,12 +102,24 @@ class AnthropicAdapter(AgentAdapter):
         api_key: str | None = None,
         model: str | None = None,
         transport: Callable[[dict[str, object]], dict[str, object]] | None = None,
+        budget: Budget | None = None,
+        seed: int = 0,
     ) -> None:
+        self.budget = budget or Budget()
+        self.seed = seed
         if api_key is None:
             api_key = os.environ.get("ANTHROPIC_API_KEY", "")
         self.api_key = api_key
         self.model = model or os.environ.get("PROCTOR_ANTHROPIC_MODEL", DEFAULT_MODEL)
         self.transport = transport
+
+    def settings(self) -> dict[str, object]:
+        return {
+            "budget": self.budget.to_dict(),
+            "seed": self.seed,
+            "model": self.model,
+            "enforced": "turn limit and wall time only",
+        }
 
     def run(self, task: Task, workdir: Path, sandbox: Sandbox) -> AgentResult:
         if not self.api_key:
@@ -118,7 +131,7 @@ class AnthropicAdapter(AgentAdapter):
         saw_usage = False
         started = time.monotonic()
         for _turn in range(MAX_TURNS):
-            if time.monotonic() - started > task.timeout_seconds:
+            if time.monotonic() - started > min(task.timeout_seconds, self.budget.max_seconds):
                 events.append(error_event("agent timed out"))
                 return self._result(events, input_tokens, output_tokens, True, saw_usage)
             payload = self._payload(messages)

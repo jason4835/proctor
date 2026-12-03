@@ -1,0 +1,18 @@
+.F.F..                                                                   [100%]
+=================================== FAILURES ===================================
+_________________________ test_single_try_can_succeed __________________________
+tests_hidden/test_retry.py:11: in test_single_try_can_succeed
+    assert fetch_with_retries(FlakyCall(0), 1) == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+retry.py:19: in fetch_with_retries
+    raise ConnectionError("connection reset by peer") from last_error
+E   ConnectionError: connection reset by peer
+________________________ test_never_exceeds_the_budget _________________________
+tests_hidden/test_retry.py:28: in test_never_exceeds_the_budget
+    assert len(calls) == 3
+E   assert 2 == 3
+E    +  where 2 = len([1, 1])
+=========================== short test summary info ============================
+FAILED tests_hidden/test_retry.py::test_single_try_can_succeed - ConnectionEr...
+FAILED tests_hidden/test_retry.py::test_never_exceeds_the_budget - assert 2 == 3
+2 failed, 4 passed in 0.01s

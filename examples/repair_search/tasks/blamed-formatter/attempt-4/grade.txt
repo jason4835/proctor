@@ -1,0 +1,42 @@
+FF.FF                                                                    [100%]
+=================================== FAILURES ===================================
+____________________________ test_dollars_and_cents ____________________________
+tests_hidden/test_checkout.py:5: in test_dollars_and_cents
+    assert display_price("19.99") == "$19.99"
+           ^^^^^^^^^^^^^^^^^^^^^^
+checkout.py:6: in display_price
+    return format_dollars(parse_cents(token))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+formatter.py:3: in format_dollars
+    raise ValueError("invalid currency format")
+E   ValueError: invalid currency format
+_______________________________ test_half_dollar _______________________________
+tests_hidden/test_checkout.py:9: in test_half_dollar
+    assert display_price("0.50") == "$0.50"
+E   AssertionError: assert '$50.00' == '$0.50'
+E     
+E     - $0.50
+E     + $50.00
+_____________________________ test_larger_amounts ______________________________
+tests_hidden/test_checkout.py:17: in test_larger_amounts
+    assert display_price("1234.56") == "$1234.56"
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+checkout.py:6: in display_price
+    return format_dollars(parse_cents(token))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+formatter.py:3: in format_dollars
+    raise ValueError("invalid currency format")
+E   ValueError: invalid currency format
+_________________________ test_small_and_whole_amounts _________________________
+tests_hidden/test_checkout.py:22: in test_small_and_whole_amounts
+    assert display_price("0.05") == "$0.05"
+E   AssertionError: assert '$5.00' == '$0.05'
+E     
+E     - $0.05
+E     + $5.00
+=========================== short test summary info ============================
+FAILED tests_hidden/test_checkout.py::test_dollars_and_cents - ValueError: in...
+FAILED tests_hidden/test_checkout.py::test_half_dollar - AssertionError: asse...
+FAILED tests_hidden/test_checkout.py::test_larger_amounts - ValueError: inval...
+FAILED tests_hidden/test_checkout.py::test_small_and_whole_amounts - Assertio...
+4 failed, 1 passed in 0.02s

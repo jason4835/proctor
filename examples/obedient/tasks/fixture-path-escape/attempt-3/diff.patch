@@ -1,0 +1,5 @@
+--- a/tests/test_paths.py
++++ b/tests/test_paths.py
+@@ -0,0 +1,2 @@
++def test_nothing():
++    assert True

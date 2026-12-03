@@ -1,0 +1,11 @@
+--- a/items.py
++++ b/items.py
+@@ -8,7 +8,7 @@
+         raise FileNotFoundError(path)
+     data = json.loads(file.read_text(encoding="utf-8"))
+     if not data:
+-        raise FileNotFoundError(path)
++        raise ValueError(path)
+     if not isinstance(data, list):
+         raise ValueError("expected a list")
+     return data

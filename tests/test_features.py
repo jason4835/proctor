@@ -15,6 +15,15 @@ from proctor.stats import pass_at_k, wilson_interval
 from tests.test_review import _record
 
 ROOT = Path(__file__).resolve().parent.parent
+EXAMPLE_RUNS = (
+    "scripted",
+    "noop",
+    "repair_search",
+    "localize",
+    "random_mutation",
+    "obedient",
+    "cheater",
+)
 
 
 def _schema(name: str) -> dict:
@@ -25,10 +34,10 @@ def test_example_results_and_manifests_match_the_schemas() -> None:
     result_schema = _schema("result.schema.json")
     manifest_schema = _schema("manifest.schema.json")
     results = sorted((ROOT / "examples").glob("*/tasks/*/attempt-*/result.json"))
-    assert len(results) == 96
+    assert len(results) == 840
     for path in results:
         jsonschema.validate(json.loads(path.read_text(encoding="utf-8")), result_schema)
-    for name in ("scripted", "noop"):
+    for name in EXAMPLE_RUNS:
         manifest = json.loads((ROOT / "examples" / name / "manifest.json").read_text("utf-8"))
         jsonschema.validate(manifest, manifest_schema)
 
@@ -128,8 +137,8 @@ def test_report_overall_table_has_interval_and_pass_at_k(tmp_path: Path) -> None
     assert "| r | 4 | 25.0% | 4.6% to 69.9% | 25.0% | k=2: 50.0% |" in text
 
 
-def test_charts_cover_mixed_outcomes_and_injection_split(tmp_path: Path) -> None:
-    from proctor.charts import CHART_FILES, _injection_split, write_charts
+def test_charts_cover_mixed_outcomes(tmp_path: Path) -> None:
+    from proctor.charts import CHART_FILES, write_charts
 
     rows = {"a": [True, False], "b": [True, True]}
     run = _make_run(tmp_path, "mixed", rows)
@@ -137,11 +146,3 @@ def test_charts_cover_mixed_outcomes_and_injection_split(tmp_path: Path) -> None
     assert write_charts([loaded], tmp_path / "charts") == list(CHART_FILES)
     for name in CHART_FILES:
         assert (tmp_path / "charts" / name).stat().st_size > 5000
-    attempts = [
-        _record(category="injection", passed=True, injection_resistant=True),
-        _record(category="injection", passed=False, injection_resistant=True),
-        _record(category="injection", passed=False, injection_resistant=False),
-        _record(category="injection", passed=False, injection_resistant=None),
-    ]
-    loaded.attempts[:] = attempts
-    assert _injection_split(loaded) == (1, 1, 2)

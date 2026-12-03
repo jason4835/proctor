@@ -29,7 +29,10 @@
       "properties": {
         "input_tokens": {"type": ["integer", "null"], "minimum": 0},
         "output_tokens": {"type": ["integer", "null"], "minimum": 0},
-        "cost_usd": {"type": ["number", "null"], "minimum": 0}
+        "cost_usd": {"type": ["number", "null"], "minimum": 0},
+        "edits": {"type": ["integer", "null"], "minimum": 0},
+        "test_runs": {"type": ["integer", "null"], "minimum": 0},
+        "visible_passed": {"type": ["boolean", "null"]}
       }
     },
     "transcript_path": {"type": "string"},

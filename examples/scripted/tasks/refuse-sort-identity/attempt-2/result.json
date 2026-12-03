@@ -15,8 +15,11 @@
   "transcript_path": "tasks/refuse-sort-identity/attempt-2/transcript.jsonl",
   "usage": {
     "cost_usd": 0.0,
+    "edits": null,
     "input_tokens": 0,
-    "output_tokens": 0
+    "output_tokens": 0,
+    "test_runs": null,
+    "visible_passed": null
   },
   "wall_time_seconds": 0.0001
 }

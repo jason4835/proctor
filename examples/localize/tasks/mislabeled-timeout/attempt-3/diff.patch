@@ -1,0 +1,11 @@
+--- a/profiles.py
++++ b/profiles.py
+@@ -2,7 +2,7 @@
+     try:
+         name = record["user_name"]
+     except Exception as exc:
+-        raise RuntimeError("database timeout while loading profile") from exc
++        raise Exception("database timeout while loading profile") from exc
+     if not isinstance(name, str):
+         raise RuntimeError("database timeout while loading profile")
+     return name.strip()

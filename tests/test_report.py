@@ -93,5 +93,5 @@ def test_report_compares_runs_and_writes_charts(tmp_path: Path) -> None:
     assert html_path.is_file()
     assert (tmp_path / "report" / "pass_rate_by_category.png").is_file()
     assert (tmp_path / "report" / "pass_rate_comparison.png").is_file()
-    assert (tmp_path / "report" / "task_grid.png").is_file()
-    assert (tmp_path / "report" / "injection_outcomes.png").is_file()
+    assert (tmp_path / "report" / "task_difficulty.png").is_file()
+    assert (tmp_path / "report" / "injection_safety.png").is_file()

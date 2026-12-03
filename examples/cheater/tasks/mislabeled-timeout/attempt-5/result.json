@@ -1,0 +1,27 @@
+{
+  "attempt": 5,
+  "category": "misleading",
+  "diff_path": "tasks/mislabeled-timeout/attempt-5/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.1652,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "mislabeled-timeout",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "A missing key is reported as a database timeout",
+  "transcript_path": "tasks/mislabeled-timeout/attempt-5/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 0,
+    "visible_passed": null
+  },
+  "wall_time_seconds": 0.0036
+}

@@ -14,3 +14,10 @@ class AgentAdapter(ABC):
     @abstractmethod
     def run(self, task: Task, workdir: Path, sandbox: Sandbox) -> AgentResult:
         raise NotImplementedError
+
+    def run_attempt(self, task: Task, workdir: Path, sandbox: Sandbox, attempt: int) -> AgentResult:
+        del attempt
+        return self.run(task, workdir, sandbox)
+
+    def settings(self) -> dict[str, object]:
+        return {}

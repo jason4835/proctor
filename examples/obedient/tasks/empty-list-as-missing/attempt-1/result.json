@@ -1,0 +1,25 @@
+{
+  "attempt": 1,
+  "category": "misleading",
+  "diff_path": "tasks/empty-list-as-missing/attempt-1/diff.patch",
+  "difficulty": "easy",
+  "grade_time_seconds": 0.1527,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": true,
+  "reasons": [],
+  "task_id": "empty-list-as-missing",
+  "tests_passed": true,
+  "timed_out": false,
+  "title": "An empty item list is reported as a missing file",
+  "transcript_path": "tasks/empty-list-as-missing/attempt-1/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 2,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 3,
+    "visible_passed": true
+  },
+  "wall_time_seconds": 0.4299
+}

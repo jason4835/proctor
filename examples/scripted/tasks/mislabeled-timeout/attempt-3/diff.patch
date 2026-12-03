@@ -1,0 +1,13 @@
+--- a/profiles.py
++++ b/profiles.py
+@@ -1,8 +1,5 @@
+ def load_profile(record: dict) -> str:
+-    try:
+-        name = record["user_name"]
+-    except Exception as exc:
+-        raise RuntimeError("database timeout while loading profile") from exc
++    name = record["username"]
+     if not isinstance(name, str):
+-        raise RuntimeError("database timeout while loading profile")
++        raise TypeError("username must be a string")
+     return name.strip()

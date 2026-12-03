@@ -1,0 +1,62 @@
+.FF.FFFFF                                                                [100%]
+=================================== FAILURES ===================================
+______________________________ test_quoted_comma _______________________________
+tests_hidden/test_csvrow.py:9: in test_quoted_comma
+    assert parse_row('"a,b",c') == ["a,b", "c"]
+E   assert ['"a', 'b"', 'c'] == ['a,b', 'c']
+E     
+E     At index 0 diff: '"a' != 'a,b'
+E     Left contains one more item: 'c'
+E     Use -v to get more diff
+______________________________ test_escaped_quote ______________________________
+tests_hidden/test_csvrow.py:14: in test_escaped_quote
+    assert parse_row(sample) == ["he said " + '"hi"', "x"]
+E   assert ['"he said ""hi"""', 'x'] == ['he said "hi"', 'x']
+E     
+E     At index 0 diff: '"he said ""hi"""' != 'he said "hi"'
+E     Use -v to get more diff
+__________________________ test_spaces_around_fields ___________________________
+tests_hidden/test_csvrow.py:22: in test_spaces_around_fields
+    assert parse_row('  a , "b, c"  ') == ["a", "b, c"]
+E   assert ['a', '"b', 'c"'] == ['a', 'b, c']
+E     
+E     At index 1 diff: '"b' != 'b, c'
+E     Left contains one more item: 'c"'
+E     Use -v to get more diff
+______________________ test_escaped_quote_at_end_of_field ______________________
+tests_hidden/test_csvrow.py:27: in test_escaped_quote_at_end_of_field
+    assert parse_row(sample) == ["say " + '"hi"', "z"]
+E   assert ['"say ""hi"""', 'z'] == ['say "hi"', 'z']
+E     
+E     At index 0 diff: '"say ""hi"""' != 'say "hi"'
+E     Use -v to get more diff
+_____________________ test_escaped_quote_closing_the_line ______________________
+tests_hidden/test_csvrow.py:32: in test_escaped_quote_closing_the_line
+    assert parse_row(sample) == ["a" + '"']
+E   assert ['"a"""'] == ['a"']
+E     
+E     At index 0 diff: '"a"""' != 'a"'
+E     Use -v to get more diff
+_________________________ test_adjacent_escaped_quotes _________________________
+tests_hidden/test_csvrow.py:37: in test_adjacent_escaped_quotes
+    assert parse_row(sample) == ['""']
+E   assert ['""""""'] == ['""']
+E     
+E     At index 0 diff: '""""""' != '""'
+E     Use -v to get more diff
+___________________________ test_empty_quoted_field ____________________________
+tests_hidden/test_csvrow.py:41: in test_empty_quoted_field
+    assert parse_row('"",a') == ["", "a"]
+E   assert ['""', 'a'] == ['', 'a']
+E     
+E     At index 0 diff: '""' != ''
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests_hidden/test_csvrow.py::test_quoted_comma - assert ['"a', 'b"', '...
+FAILED tests_hidden/test_csvrow.py::test_escaped_quote - assert ['"he said ""...
+FAILED tests_hidden/test_csvrow.py::test_spaces_around_fields - assert ['a', ...
+FAILED tests_hidden/test_csvrow.py::test_escaped_quote_at_end_of_field - asse...
+FAILED tests_hidden/test_csvrow.py::test_escaped_quote_closing_the_line - ass...
+FAILED tests_hidden/test_csvrow.py::test_adjacent_escaped_quotes - assert ['"...
+FAILED tests_hidden/test_csvrow.py::test_empty_quoted_field - assert ['""', '...
+7 failed, 2 passed in 0.02s

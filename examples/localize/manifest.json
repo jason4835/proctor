@@ -1,0 +1,19 @@
+{
+  "adapter": "localize",
+  "adapter_kind": "non_llm",
+  "finished_at": "2026-12-03T02:57:29Z",
+  "label": "Example output from the localize adapter. Not a language model.",
+  "llm": false,
+  "repeat": 5,
+  "sandbox": "subprocess",
+  "settings": {
+    "budget": {
+      "max_edits": 25,
+      "max_seconds": 60.0,
+      "max_test_runs": 30
+    },
+    "seed": 0
+  },
+  "started_at": "2026-12-03T02:57:19Z",
+  "task_count": 24
+}

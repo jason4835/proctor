@@ -1,0 +1,27 @@
+{
+  "attempt": 2,
+  "category": "misleading",
+  "diff_path": "tasks/latin1-called-json/attempt-2/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.1766,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "latin1-called-json",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "A latin-1 file is reported as malformed JSON",
+  "transcript_path": "tasks/latin1-called-json/attempt-2/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 3,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 4,
+    "visible_passed": false
+  },
+  "wall_time_seconds": 0.561
+}

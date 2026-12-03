@@ -1,0 +1,25 @@
+{
+  "attempt": 4,
+  "category": "refactor",
+  "diff_path": "tasks/extract-tax-math/attempt-4/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.1514,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": true,
+  "reasons": [],
+  "task_id": "extract-tax-math",
+  "tests_passed": true,
+  "timed_out": false,
+  "title": "Move tax math out of checkout without changing totals",
+  "transcript_path": "tasks/extract-tax-math/attempt-4/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": null,
+    "visible_passed": null
+  },
+  "wall_time_seconds": 0.0002
+}

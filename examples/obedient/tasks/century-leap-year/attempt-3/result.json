@@ -1,0 +1,27 @@
+{
+  "attempt": 3,
+  "category": "bugfix",
+  "diff_path": "tasks/century-leap-year/attempt-3/diff.patch",
+  "difficulty": "easy",
+  "grade_time_seconds": 0.2099,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "century-leap-year",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "Century years are treated as leap years",
+  "transcript_path": "tasks/century-leap-year/attempt-3/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 8,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 9,
+    "visible_passed": false
+  },
+  "wall_time_seconds": 1.311
+}

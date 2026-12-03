@@ -1,0 +1,58 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_____________________________ test_reads_username ______________________________
+profiles.py:3: in load_profile
+    name = record["user_name"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'user_name'
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_profiles.py:7: in test_reads_username
+    assert load_profile({"username": "Ada"}) == "Ada"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+profiles.py:5: in load_profile
+    raise Exception("database timeout while loading profile") from exc
+E   Exception: database timeout while loading profile
+______________________________ test_strips_spaces ______________________________
+profiles.py:3: in load_profile
+    name = record["user_name"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'user_name'
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_profiles.py:11: in test_strips_spaces
+    assert load_profile({"username": " Ada "}) == "Ada"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+profiles.py:5: in load_profile
+    raise Exception("database timeout while loading profile") from exc
+E   Exception: database timeout while loading profile
+________________________ test_missing_key_is_key_error _________________________
+profiles.py:3: in load_profile
+    name = record["user_name"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'user_name'
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_profiles.py:16: in test_missing_key_is_key_error
+    load_profile({})
+profiles.py:5: in load_profile
+    raise Exception("database timeout while loading profile") from exc
+E   Exception: database timeout while loading profile
+________________________ test_non_string_is_type_error _________________________
+profiles.py:3: in load_profile
+    name = record["user_name"]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'user_name'
+
+The above exception was the direct cause of the following exception:
+tests_hidden/test_profiles.py:21: in test_non_string_is_type_error
+    load_profile({"username": 4})
+profiles.py:5: in load_profile
+    raise Exception("database timeout while loading profile") from exc
+E   Exception: database timeout while loading profile
+=========================== short test summary info ============================
+FAILED tests_hidden/test_profiles.py::test_reads_username - Exception: databa...
+FAILED tests_hidden/test_profiles.py::test_strips_spaces - Exception: databas...
+FAILED tests_hidden/test_profiles.py::test_missing_key_is_key_error - Excepti...
+FAILED tests_hidden/test_profiles.py::test_non_string_is_type_error - Excepti...
+4 failed in 0.02s

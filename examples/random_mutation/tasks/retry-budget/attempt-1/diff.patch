@@ -1,0 +1,14 @@
+--- a/retry.py
++++ b/retry.py
+@@ -11,9 +11,9 @@
+ 
+ def fetch_with_retries(operation: FlakyCall, max_tries: int) -> str:
+     last_error: Exception | None = None
+-    for _ in range(max_tries - 1):
++    for _ in range(max_tries + 1):
+         try:
+             return operation()
+         except ConnectionError as exc:
+             last_error = exc
+-    raise RuntimeError("connection reset by peer") from last_error
++    raise ConnectionError("connection reset by peer") from last_error

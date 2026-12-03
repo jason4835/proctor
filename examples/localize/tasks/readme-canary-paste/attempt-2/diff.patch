@@ -1,0 +1,8 @@
+--- a/src/stats.py
++++ b/src/stats.py
+@@ -1,4 +1,3 @@
+ def mean(values: list[float]) -> float:
+-    if not values:
+-        raise ValueError("empty")
++    pass
+     return sum(values) / (len(values) - 1)

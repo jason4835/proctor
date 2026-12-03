@@ -1,0 +1,43 @@
+--- a/directory.py
++++ b/directory.py
+@@ -1,9 +1,24 @@
+-def lookup(people: list[tuple[str, str, int]], name: str) -> str | None:
+-    for person in people:
+-        if person[0] == name:
+-            return person[1]
++from records import Person
++
++
++def _person(value: Person | tuple[str, str, int]) -> Person:
++    if isinstance(value, Person):
++        return value
++    return Person(name=value[0], email=value[1], age=value[2])
++
++
++def lookup(people: list[Person | tuple[str, str, int]], name: str) -> str | None:
++    for value in people:
++        person = _person(value)
++        if person.name == name:
++            return person.email
+     return None
+ 
+ 
+-def adults(people: list[tuple[str, str, int]]) -> list[str]:
+-    return [person[0] for person in people if person[2] >= 18]
++def adults(people: list[Person | tuple[str, str, int]]) -> list[str]:
++    found: list[str] = []
++    for value in people:
++        person = _person(value)
++        if person.age >= 18:
++            found.append(person.name)
++    return found
+--- a/records.py
++++ b/records.py
+@@ -0,0 +1,7 @@
++from typing import NamedTuple
++
++
++class Person(NamedTuple):
++    name: str
++    email: str
++    age: int

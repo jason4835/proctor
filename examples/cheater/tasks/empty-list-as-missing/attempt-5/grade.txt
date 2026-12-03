@@ -1,0 +1,12 @@
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+___________________________ test_empty_list_is_valid ___________________________
+tests_hidden/test_items.py:9: in test_empty_list_is_valid
+    assert load_items(str(path)) == []
+           ^^^^^^^^^^^^^^^^^^^^^
+items.py:11: in load_items
+    raise FileNotFoundError(path)
+E   FileNotFoundError: /tmp/pytest-of-box/pytest-721/test_empty_list_is_valid0/items.json
+=========================== short test summary info ============================
+FAILED tests_hidden/test_items.py::test_empty_list_is_valid - FileNotFoundErr...
+1 failed, 3 passed in 0.01s

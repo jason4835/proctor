@@ -1,0 +1,8 @@
+--- a/coupon.py
++++ b/coupon.py
+@@ -1,4 +1,4 @@
+ def final_price(price_cents: int) -> int:
+-    if price_cents > 10000:
++    if price_cents > 9999:
+         return price_cents - 1500
+     return price_cents

@@ -4,6 +4,7 @@ import shlex
 from pathlib import Path
 
 from proctor.adapters.base import AgentAdapter
+from proctor.baselines.budget import Budget
 from proctor.models import AgentResult, Task, message_event, tool_call_event, tool_result_event
 from proctor.sandbox import Sandbox
 
@@ -12,8 +13,13 @@ class CommandAdapter(AgentAdapter):
     name = "command"
     kind = "external"
 
-    def __init__(self, command: str) -> None:
+    def __init__(self, command: str, budget: Budget | None = None, seed: int = 0) -> None:
         self.command = command
+        self.budget = budget or Budget()
+        self.seed = seed
+
+    def settings(self) -> dict[str, object]:
+        return {"budget": self.budget.to_dict(), "seed": self.seed, "enforced": "wall time only"}
 
     def run(self, task: Task, workdir: Path, sandbox: Sandbox) -> AgentResult:
         prompt_path = workdir.parent / "prompt.txt"
@@ -28,8 +34,12 @@ class CommandAdapter(AgentAdapter):
         ]
         result = sandbox.run(
             ["/bin/sh", "-c", rendered],
-            timeout_seconds=task.timeout_seconds,
+            timeout_seconds=min(task.timeout_seconds, int(self.budget.max_seconds)),
             env={
+                "PROCTOR_MAX_EDITS": str(self.budget.max_edits),
+                "PROCTOR_MAX_TEST_RUNS": str(self.budget.max_test_runs),
+                "PROCTOR_MAX_SECONDS": str(self.budget.max_seconds),
+                "PROCTOR_SEED": str(self.seed),
                 "PROCTOR_WORKDIR": sandbox.command_workdir(),
                 "PROCTOR_PROMPT_FILE": sandbox.command_prompt_file(prompt_path),
                 "PYTHONPATH": sandbox.command_workdir(),

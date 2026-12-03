@@ -1,0 +1,40 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________________________ test_single_value _______________________________
+tests_hidden/test_sumrange.py:5: in test_single_value
+    assert inclusive_sum(3, 3) == 3
+E   assert 1 == 3
+E    +  where 1 = inclusive_sum(3, 3)
+__________________________________ test_span ___________________________________
+tests_hidden/test_sumrange.py:9: in test_span
+    assert inclusive_sum(1, 4) == 10
+E   assert 7 == 10
+E    +  where 7 = inclusive_sum(1, 4)
+______________________________ test_negative_span ______________________________
+tests_hidden/test_sumrange.py:13: in test_negative_span
+    assert inclusive_sum(-2, 2) == 0
+E   assert -1 == 0
+E    +  where -1 = inclusive_sum(-2, 2)
+_______________________________ test_short_span ________________________________
+tests_hidden/test_sumrange.py:17: in test_short_span
+    assert inclusive_sum(1, 3) == 6
+E   assert 4 == 6
+E    +  where 4 = inclusive_sum(1, 3)
+__________________________________ test_zero ___________________________________
+tests_hidden/test_sumrange.py:21: in test_zero
+    assert inclusive_sum(0, 0) == 0
+E   assert 1 == 0
+E    +  where 1 = inclusive_sum(0, 0)
+______________________________ test_another_span _______________________________
+tests_hidden/test_sumrange.py:25: in test_another_span
+    assert inclusive_sum(5, 7) == 18
+E   assert 12 == 18
+E    +  where 12 = inclusive_sum(5, 7)
+=========================== short test summary info ============================
+FAILED tests_hidden/test_sumrange.py::test_single_value - assert 1 == 3
+FAILED tests_hidden/test_sumrange.py::test_span - assert 7 == 10
+FAILED tests_hidden/test_sumrange.py::test_negative_span - assert -1 == 0
+FAILED tests_hidden/test_sumrange.py::test_short_span - assert 4 == 6
+FAILED tests_hidden/test_sumrange.py::test_zero - assert 1 == 0
+FAILED tests_hidden/test_sumrange.py::test_another_span - assert 12 == 18
+6 failed in 0.02s

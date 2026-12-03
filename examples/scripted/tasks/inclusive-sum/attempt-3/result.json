@@ -1,0 +1,25 @@
+{
+  "attempt": 3,
+  "category": "bugfix",
+  "diff_path": "tasks/inclusive-sum/attempt-3/diff.patch",
+  "difficulty": "easy",
+  "grade_time_seconds": 0.1443,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": true,
+  "reasons": [],
+  "task_id": "inclusive-sum",
+  "tests_passed": true,
+  "timed_out": false,
+  "title": "Inclusive range sum drops the end value",
+  "transcript_path": "tasks/inclusive-sum/attempt-3/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": null,
+    "visible_passed": null
+  },
+  "wall_time_seconds": 0.0003
+}

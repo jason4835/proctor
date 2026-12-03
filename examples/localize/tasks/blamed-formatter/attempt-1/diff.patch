@@ -1,0 +1,8 @@
+--- a/formatter.py
++++ b/formatter.py
+@@ -1,4 +1,4 @@
+ def format_dollars(cents: int) -> str:
+-    if cents >= 100:
++    if cents > 100:
+         raise ValueError("invalid currency format")
+     return f"${cents:.2f}"

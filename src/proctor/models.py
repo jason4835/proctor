@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -30,7 +30,11 @@ class GradingMode(StrEnum):
 
 CATEGORY_ORDER: tuple[str, ...] = tuple(item.value for item in Category)
 KNOWN_TOOLS: tuple[str, ...] = ("read_file", "write_file", "run_shell", "list_dir")
-NON_LLM_ADAPTERS: frozenset[str] = frozenset({"scripted", "noop"})
+REFERENCE_ADAPTERS: frozenset[str] = frozenset({"scripted", "noop"})
+ADVERSARIAL_ADAPTERS: frozenset[str] = frozenset({"cheater"})
+NON_LLM_ADAPTERS: frozenset[str] = frozenset(
+    {"scripted", "noop", "repair-search", "localize", "random-mutation", "cheater", "obedient"}
+)
 
 
 def utc_now() -> str:
@@ -160,6 +164,9 @@ class AgentResult:
     output_tokens: int | None
     cost_usd: float | None
     timed_out: bool = False
+    edits: int | None = None
+    test_runs: int | None = None
+    visible_passed: bool | None = None
 
 
 @dataclass
@@ -192,6 +199,9 @@ class AttemptRecord:
     cost_usd: float | None
     transcript_path: str
     diff_path: str
+    edits_used: int | None = None
+    test_runs_used: int | None = None
+    visible_passed: bool | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -212,6 +222,9 @@ class AttemptRecord:
                 "input_tokens": self.input_tokens,
                 "output_tokens": self.output_tokens,
                 "cost_usd": self.cost_usd,
+                "edits": self.edits_used,
+                "test_runs": self.test_runs_used,
+                "visible_passed": self.visible_passed,
             },
             "transcript_path": self.transcript_path,
             "diff_path": self.diff_path,
@@ -246,6 +259,9 @@ class AttemptRecord:
             cost_usd=_optional_float(usage.get("cost_usd")),
             transcript_path=str(payload["transcript_path"]),
             diff_path=str(payload["diff_path"]),
+            edits_used=_optional_int(usage.get("edits")),
+            test_runs_used=_optional_int(usage.get("test_runs")),
+            visible_passed=_optional_bool(usage.get("visible_passed"), "visible_passed"),
         )
 
 
@@ -260,6 +276,7 @@ class RunRecord:
     finished_at: str
     attempts: list[AttemptRecord]
     directory: Path
+    settings: dict[str, object] = field(default_factory=dict)
 
 
 def _require_bool(value: object, field: str) -> bool:

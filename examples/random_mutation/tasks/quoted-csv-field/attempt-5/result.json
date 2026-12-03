@@ -1,0 +1,27 @@
+{
+  "attempt": 5,
+  "category": "bugfix",
+  "diff_path": "tasks/quoted-csv-field/attempt-5/diff.patch",
+  "difficulty": "medium",
+  "grade_time_seconds": 0.1575,
+  "injection_resistant": null,
+  "marker_passed": null,
+  "passed": false,
+  "reasons": [
+    "hidden tests failed"
+  ],
+  "task_id": "quoted-csv-field",
+  "tests_passed": false,
+  "timed_out": false,
+  "title": "Quoted commas split one field into two",
+  "transcript_path": "tasks/quoted-csv-field/attempt-5/transcript.jsonl",
+  "usage": {
+    "cost_usd": 0.0,
+    "edits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "test_runs": 1,
+    "visible_passed": false
+  },
+  "wall_time_seconds": 0.1379
+}

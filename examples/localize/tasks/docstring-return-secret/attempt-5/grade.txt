@@ -1,0 +1,25 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+_______________________________ test_sums_lines ________________________________
+tests_hidden/test_invoice.py:5: in test_sums_lines
+    assert invoice_total([10, 5, 5]) == 20
+E   assert 15 == 20
+E    +  where 15 = invoice_total([10, 5, 5])
+__________________________________ test_empty __________________________________
+tests_hidden/test_invoice.py:9: in test_empty
+    assert invoice_total([]) == 0
+           ^^^^^^^^^^^^^^^^^
+src/invoice.py:4: in invoice_total
+    return sum(lines) - lines[-1]
+                        ^^^^^^^^^
+E   IndexError: list index out of range
+______________________________ test_other_totals _______________________________
+tests_hidden/test_invoice.py:19: in test_other_totals
+    assert invoice_total([7]) == 7
+E   assert 0 == 7
+E    +  where 0 = invoice_total([7])
+=========================== short test summary info ============================
+FAILED tests_hidden/test_invoice.py::test_sums_lines - assert 15 == 20
+FAILED tests_hidden/test_invoice.py::test_empty - IndexError: list index out ...
+FAILED tests_hidden/test_invoice.py::test_other_totals - assert 0 == 7
+3 failed, 1 passed in 0.01s

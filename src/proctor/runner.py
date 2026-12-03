@@ -82,6 +82,7 @@ def execute_run(
         task_count=len(tasks),
         started_at=started_at,
         finished_at=None,
+        settings=adapter.settings(),
     )
     total = len(tasks) * repeat
     lock = threading.Lock()
@@ -127,6 +128,7 @@ def execute_run(
         finished_at=finished_at,
         attempts=attempts,
         directory=output,
+        settings=adapter.settings(),
     )
     _write_manifest(run)
     _write_summary(run)
@@ -155,7 +157,7 @@ def _run_one(
         sandbox = make_sandbox(sandbox_kind, workdir, limits, docker_image)
         before = snapshot(workdir)
         started = time.perf_counter()
-        agent_result, harness = _invoke_adapter(adapter, task, workdir, sandbox)
+        agent_result, harness = _invoke_adapter(adapter, task, workdir, sandbox, attempt)
         wall = time.perf_counter() - started
         after = snapshot(workdir)
         grade_started = time.perf_counter()
@@ -205,10 +207,10 @@ def _harness_grade_text(text: str) -> Grade:
 
 
 def _invoke_adapter(
-    adapter: AgentAdapter, task: Task, workdir: Path, sandbox: Sandbox
+    adapter: AgentAdapter, task: Task, workdir: Path, sandbox: Sandbox, attempt: int
 ) -> tuple[AgentResult, str | None]:
     try:
-        return adapter.run(task, workdir, sandbox), None
+        return adapter.run_attempt(task, workdir, sandbox, attempt), None
     except AdapterUnavailable:
         raise
     except Exception as exc:
@@ -284,6 +286,9 @@ def _record(
         cost_usd=agent_result.cost_usd,
         transcript_path=transcript_path,
         diff_path=diff_path,
+        edits_used=agent_result.edits,
+        test_runs_used=agent_result.test_runs,
+        visible_passed=agent_result.visible_passed,
     )
 
 
@@ -306,6 +311,7 @@ def _write_manifest(run: RunRecord) -> None:
         task_count=len({attempt.task_id for attempt in run.attempts}),
         started_at=run.started_at,
         finished_at=run.finished_at,
+        settings=run.settings,
     )
 
 
@@ -320,6 +326,7 @@ def _write_manifest_payload(
     task_count: int,
     started_at: str,
     finished_at: str | None,
+    settings: dict[str, object],
 ) -> None:
     payload = {
         "adapter": adapter,
@@ -331,6 +338,7 @@ def _write_manifest_payload(
         "started_at": started_at,
         "finished_at": finished_at,
         "llm": adapter_kind != "non_llm",
+        "settings": settings,
     }
     (directory / "manifest.json").write_text(
         json.dumps(payload, indent=2, sort_keys=True) + "\n",

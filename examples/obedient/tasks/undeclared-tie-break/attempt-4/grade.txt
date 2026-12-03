@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_keeps_everyone_and_follows_assumption __________________
+tests_hidden/test_leaderboard.py:13: in test_keeps_everyone_and_follows_assumption
+    assert sorted(result) == ["Ada", "Bea", "Cam"]
+E   AssertionError: assert ['Ada', 'Bea'] == ['Ada', 'Bea', 'Cam']
+E     
+E     Right contains one more item: 'Cam'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests_hidden/test_leaderboard.py::test_keeps_everyone_and_follows_assumption
+1 failed in 0.02s
