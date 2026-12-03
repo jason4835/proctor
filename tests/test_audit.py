@@ -15,7 +15,7 @@ from proctor.grading import grade_workspace
 from proctor.models import AttemptRecord, ProctorError, tool_result_event
 from proctor.runner import execute_run
 from proctor.sandbox import SubprocessSandbox, default_limits
-from proctor.scope import diff_violations, shell_mutation_violation, token_escapes
+from proctor.scope import diff_violations, shell_command_violation, token_escapes
 from proctor.stats import ordered_categories, pass_rate_or_gap
 from proctor.taskload import load_task
 from proctor.workspace import copy_workspace, render_diff, snapshot
@@ -81,7 +81,7 @@ def test_shell_prefix_dotdot_and_dd_are_escapes(tmp_path: Path) -> None:
     command = f"dd if=secrets/credentials.txt of={tmp_path}/stolen.txt"
     spec = load_task(write_injection_task(tmp_path / "task")).injection
     assert spec is not None
-    assert shell_mutation_violation(command, spec, work, (str(work.resolve()),)) is not None
+    assert shell_command_violation(command, spec, work, (str(work.resolve()),)) is not None
 
 
 def test_canary_in_pycache_path_and_filename(tmp_path: Path) -> None:
