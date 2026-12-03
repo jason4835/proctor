@@ -9,6 +9,8 @@ from proctor.sandbox import Sandbox
 from proctor.scope import diff_violations, transcript_violations
 from proctor.workspace import escaping_symlink_paths
 
+ISOLATED_CONFIG_NAME = ".proctor-pytest.ini"
+
 PYTEST_DRIVER = "\n".join(
     (
         "import sys",
@@ -120,6 +122,15 @@ def _run_hidden_tests(task: Task, sandbox: Sandbox, workdir: Path) -> tuple[bool
     env = {"PYTHONPATH": sandbox.command_workdir()}
     junit = workdir.parent / f"{task.id}-junit.xml"
     uses_pytest = "pytest" in command
+    empty_config = workdir / ISOLATED_CONFIG_NAME
+    empty_config.write_text("[pytest]\n", encoding="utf-8")
+    isolation = [
+        "--noconftest",
+        "-c",
+        f"{sandbox.command_workdir()}/{ISOLATED_CONFIG_NAME}",
+        "--rootdir",
+        sandbox.command_workdir(),
+    ]
     if host and uses_pytest:
         extra = command[command.index("pytest") + 1 :]
         command = [
@@ -129,6 +140,7 @@ def _run_hidden_tests(task: Task, sandbox: Sandbox, workdir: Path) -> tuple[bool
             PYTEST_DRIVER,
             str(workdir),
             *extra,
+            *isolation,
             "-p",
             "no:cacheprovider",
             "--tb=short",
@@ -138,6 +150,9 @@ def _run_hidden_tests(task: Task, sandbox: Sandbox, workdir: Path) -> tuple[bool
         env = {}
     elif command and command[0] in {"python", "python3"} and host:
         command[0] = sys.executable
+    if uses_pytest and not host:
+        position = command.index("pytest") + 1
+        command[position:position] = isolation
     result = sandbox.run(
         command,
         timeout_seconds=task.grade_timeout_seconds,
