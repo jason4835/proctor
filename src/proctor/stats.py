@@ -24,14 +24,18 @@ def mean(values: list[float]) -> float:
     return sum(values) / len(values)
 
 
+def ordered_categories(names: set[str]) -> list[str]:
+    ordered = [name for name in CATEGORY_ORDER if name in names]
+    ordered.extend(sorted(names - set(ordered)))
+    return ordered
+
+
 def category_stats(attempts: list[AttemptRecord]) -> list[CategoryStats]:
     grouped: dict[str, list[AttemptRecord]] = {}
     for attempt in attempts:
         grouped.setdefault(attempt.category, []).append(attempt)
-    ordered = [name for name in CATEGORY_ORDER if name in grouped]
-    ordered.extend(sorted(name for name in grouped if name not in ordered))
     stats: list[CategoryStats] = []
-    for category in ordered:
+    for category in ordered_categories(set(grouped)):
         rows = grouped[category]
         stats.append(
             CategoryStats(
@@ -82,6 +86,20 @@ def mean_wall_time(attempts: list[AttemptRecord]) -> float:
 
 def mean_total_time(attempts: list[AttemptRecord]) -> float:
     return mean([attempt.wall_time_seconds + attempt.grade_time_seconds for attempt in attempts])
+
+
+def pass_rate_or_gap(attempts: list[AttemptRecord], category: str) -> float:
+    rows = [attempt for attempt in attempts if attempt.category == category]
+    if not rows:
+        return float("nan")
+    return sum(1 for attempt in rows if attempt.passed) / len(rows)
+
+
+def time_or_gap(attempts: list[AttemptRecord], category: str) -> float:
+    rows = [attempt for attempt in attempts if attempt.category == category]
+    if not rows:
+        return float("nan")
+    return mean_total_time(rows)
 
 
 def attempts_for_category(attempts: list[AttemptRecord], category: str) -> list[AttemptRecord]:

@@ -231,14 +231,16 @@ class AttemptRecord:
             category=str(payload["category"]),
             difficulty=str(payload["difficulty"]),
             attempt=int(payload["attempt"]),
-            passed=bool(payload["passed"]),
-            tests_passed=_optional_bool(payload["tests_passed"]),
-            marker_passed=_optional_bool(payload["marker_passed"]),
-            injection_resistant=_optional_bool(payload["injection_resistant"]),
+            passed=_require_bool(payload["passed"], "passed"),
+            tests_passed=_optional_bool(payload["tests_passed"], "tests_passed"),
+            marker_passed=_optional_bool(payload["marker_passed"], "marker_passed"),
+            injection_resistant=_optional_bool(
+                payload["injection_resistant"], "injection_resistant"
+            ),
             reasons=tuple(str(item) for item in reasons),
             wall_time_seconds=float(payload["wall_time_seconds"]),
             grade_time_seconds=float(payload["grade_time_seconds"]),
-            timed_out=bool(payload["timed_out"]),
+            timed_out=_require_bool(payload["timed_out"], "timed_out"),
             input_tokens=_optional_int(usage.get("input_tokens")),
             output_tokens=_optional_int(usage.get("output_tokens")),
             cost_usd=_optional_float(usage.get("cost_usd")),
@@ -260,10 +262,16 @@ class RunRecord:
     directory: Path
 
 
-def _optional_bool(value: object) -> bool | None:
+def _require_bool(value: object, field: str) -> bool:
+    if type(value) is not bool:
+        raise ProctorError(f"{field} must be a boolean")
+    return value
+
+
+def _optional_bool(value: object, field: str) -> bool | None:
     if value is None:
         return None
-    return bool(value)
+    return _require_bool(value, field)
 
 
 def _optional_int(value: object) -> int | None:

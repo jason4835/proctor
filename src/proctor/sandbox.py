@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import contextlib
 import os
 import resource
+import selectors
 import signal
 import subprocess
 import time
@@ -67,6 +69,146 @@ def child_env(extra: Mapping[str, str] | None = None) -> dict[str, str]:
     return env
 
 
+MAX_CAPTURE_BYTES = 64 * 1024
+
+
+class _Capture:
+    def __init__(self) -> None:
+        self.head = bytearray()
+        self.tail = bytearray()
+        self.total = 0
+        self.half = MAX_CAPTURE_BYTES // 2
+
+    def add(self, chunk: bytes) -> None:
+        self.total += len(chunk)
+        if len(self.head) < self.half:
+            take = self.half - len(self.head)
+            self.head.extend(chunk[:take])
+            chunk = chunk[take:]
+        if chunk:
+            self.tail.extend(chunk)
+            extra = len(self.tail) - self.half
+            if extra > 0:
+                del self.tail[:extra]
+
+    def text(self) -> str:
+        if self.total <= MAX_CAPTURE_BYTES:
+            raw = bytes(self.head) + bytes(self.tail)
+            return raw.decode("utf-8", errors="replace")
+        head = bytes(self.head).decode("utf-8", errors="replace")
+        tail = bytes(self.tail).decode("utf-8", errors="replace")
+        return head + "\ntruncated\n" + tail
+
+
+def _read_ready(key, selector, buckets: dict[str, _Capture]) -> bool:
+    try:
+        chunk = os.read(key.fd, 8192)
+    except BlockingIOError:
+        return False
+    name = key.data
+    if not isinstance(name, str):
+        return False
+    if not chunk:
+        selector.unregister(key.fileobj)
+        return True
+    buckets[name].add(chunk)
+    return False
+
+
+def _drain_ready(selector, buckets: dict[str, _Capture]) -> None:
+    for _ in range(20):
+        events = selector.select(timeout=0.01)
+        if not events:
+            return
+        for key, _mask in events:
+            _read_ready(key, selector, buckets)
+
+
+def _signal_group(process: subprocess.Popen[bytes]) -> None:
+    if process.pid is None:
+        return
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(process.pid, signal.SIGKILL)
+
+
+def _spawn(
+    argv: Sequence[str],
+    *,
+    cwd: Path | None,
+    env: Mapping[str, str] | None,
+    stdin: str | None,
+    timeout_seconds: int,
+    preexec,
+) -> ProcessResult:
+    started = time.perf_counter()
+    process = subprocess.Popen(
+        list(argv),
+        cwd=cwd,
+        env=env,
+        stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+        preexec_fn=preexec,
+    )
+    assert process.stdout is not None
+    assert process.stderr is not None
+    if stdin is not None and process.stdin is not None:
+        process.stdin.write(stdin.encode("utf-8", errors="replace"))
+        process.stdin.close()
+    elif process.stdin is not None:
+        process.stdin.close()
+    os.set_blocking(process.stdout.fileno(), False)
+    os.set_blocking(process.stderr.fileno(), False)
+    selector = selectors.DefaultSelector()
+    selector.register(process.stdout, selectors.EVENT_READ, "out")
+    selector.register(process.stderr, selectors.EVENT_READ, "err")
+    buckets = {"out": _Capture(), "err": _Capture()}
+    open_streams = 2
+    deadline = time.monotonic() + timeout_seconds
+    timed_out = False
+    while open_streams:
+        if process.poll() is not None:
+            _drain_ready(selector, buckets)
+            break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            timed_out = True
+            break
+        events = selector.select(timeout=remaining)
+        if not events:
+            if process.poll() is not None:
+                _drain_ready(selector, buckets)
+                break
+            timed_out = True
+            break
+        for key, _mask in events:
+            if _read_ready(key, selector, buckets):
+                open_streams -= 1
+    if timed_out:
+        _signal_group(process)
+    for pipe in (process.stdout, process.stderr):
+        if pipe is not None:
+            pipe.close()
+    selector.close()
+    try:
+        process.wait(timeout=1)
+    except subprocess.TimeoutExpired:
+        _signal_group(process)
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            process.wait(timeout=1)
+    else:
+        _signal_group(process)
+    returncode = process.returncode if process.returncode is not None else -1
+    return ProcessResult(
+        returncode=returncode,
+        stdout=buckets["out"].text(),
+        stderr=buckets["err"].text(),
+        timed_out=timed_out,
+        duration_seconds=time.perf_counter() - started,
+    )
+
+
 def _limiter(limits: ResourceLimits):
     def apply() -> None:
         resource.setrlimit(resource.RLIMIT_AS, (limits.memory_bytes, limits.memory_bytes))
@@ -113,32 +255,13 @@ class SubprocessSandbox(Sandbox):
         prompt_file: Path | None = None,
     ) -> ProcessResult:
         del prompt_file
-        started = time.perf_counter()
-        process = subprocess.Popen(
-            list(command),
+        return _spawn(
+            command,
             cwd=self.workdir,
             env=child_env(env),
-            stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            start_new_session=True,
-            preexec_fn=_limiter(self.limits),
-        )
-        timed_out = False
-        try:
-            stdout, stderr = process.communicate(stdin, timeout=timeout_seconds)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            os.killpg(process.pid, signal.SIGKILL)
-            stdout, stderr = process.communicate()
-        duration = time.perf_counter() - started
-        return ProcessResult(
-            returncode=process.returncode if process.returncode is not None else -1,
-            stdout=stdout or "",
-            stderr=stderr or "",
-            timed_out=timed_out,
-            duration_seconds=duration,
+            stdin=stdin,
+            timeout_seconds=timeout_seconds,
+            preexec=_limiter(self.limits),
         )
 
 
@@ -211,28 +334,13 @@ class DockerSandbox(Sandbox):
             child_env(env),
             prompt_file,
         )
-        started = time.perf_counter()
-        process = subprocess.Popen(
+        return _spawn(
             argv,
-            stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            start_new_session=True,
-        )
-        timed_out = False
-        try:
-            stdout, stderr = process.communicate(stdin, timeout=timeout_seconds)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            os.killpg(process.pid, signal.SIGKILL)
-            stdout, stderr = process.communicate()
-        return ProcessResult(
-            returncode=process.returncode if process.returncode is not None else -1,
-            stdout=stdout or "",
-            stderr=stderr or "",
-            timed_out=timed_out,
-            duration_seconds=time.perf_counter() - started,
+            cwd=None,
+            env=None,
+            stdin=stdin,
+            timeout_seconds=timeout_seconds,
+            preexec=None,
         )
 
 

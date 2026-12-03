@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import difflib
+import os
 import shutil
 from pathlib import Path
+
+DIFF_TEXT_LIMIT = 262_144
 
 
 def iter_files(root: Path) -> list[Path]:
@@ -36,9 +39,35 @@ def overlay(source: Path, dest: Path) -> None:
 
 def snapshot(root: Path) -> dict[str, bytes]:
     files: dict[str, bytes] = {}
-    for path in iter_files(root):
-        files[path.relative_to(root).as_posix()] = path.read_bytes()
+    if not root.exists():
+        return files
+    for path in root.rglob("*"):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            files[relative] = b"SYMLINK " + os.readlink(path).encode("utf-8", errors="replace")
+            continue
+        if path.is_file():
+            files[relative] = path.read_bytes()
     return files
+
+
+def escaping_symlink_paths(root: Path) -> list[str]:
+    base = root.resolve()
+    found: list[str] = []
+    if not root.exists():
+        return found
+    for path in root.rglob("*"):
+        if not path.is_symlink():
+            continue
+        relative = path.relative_to(root).as_posix()
+        try:
+            target = path.resolve()
+        except OSError:
+            found.append(relative)
+            continue
+        if target != base and base not in target.parents:
+            found.append(relative)
+    return sorted(found)
 
 
 def changed_paths(before: dict[str, bytes], after: dict[str, bytes]) -> list[str]:
@@ -61,8 +90,8 @@ def render_diff(before: dict[str, bytes], after: dict[str, bytes]) -> str:
     for key in changed_paths(before, after):
         old = before.get(key)
         new = after.get(key)
-        old_text = None if old is None else decode_utf8(old)
-        new_text = None if new is None else decode_utf8(new)
+        old_text = "" if old is None else decode_utf8(old)
+        new_text = "" if new is None else decode_utf8(new)
         if old_text is None or new_text is None:
             chunks.append(f"binary or non-utf8 change: {key}\n")
             continue
@@ -74,7 +103,14 @@ def render_diff(before: dict[str, bytes], after: dict[str, bytes]) -> str:
                 tofile=f"b/{key}",
             )
         )
-    return "".join(chunks)
+    return cap_text("".join(chunks), DIFF_TEXT_LIMIT)
+
+
+def cap_text(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    half = limit // 2
+    return text[:half] + "\ntruncated\n" + text[-half:]
 
 
 def trees_differ(repo: Path, solution: Path) -> bool:

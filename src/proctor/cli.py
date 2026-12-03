@@ -28,6 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--agent-cmd", default=None)
     run_parser.add_argument("--docker-image", default="python:3.12-slim")
     run_parser.add_argument("--memory-mb", type=int, default=1024)
+    run_parser.add_argument("--jobs", type=int, default=1)
+    run_parser.add_argument("--resume", action="store_true")
     run_parser.add_argument("--label", default=None)
 
     report_parser = subparsers.add_parser("report", help="write a markdown and html report")
@@ -65,11 +67,13 @@ def _run(args: argparse.Namespace) -> int:
         raise ProctorError("--repeat must be at least 1")
     if args.memory_mb < 64:
         raise ProctorError("--memory-mb must be at least 64")
+    if args.jobs < 1:
+        raise ProctorError("--jobs must be at least 1")
     root = find_project_root()
     tasks = discover_tasks(args.tasks, root)
     adapter = build_adapter(args.agent, args.agent_cmd)
     label = args.label or default_label(adapter.name)
-    execute_run(
+    run = execute_run(
         tasks,
         adapter,
         args.output,
@@ -78,8 +82,16 @@ def _run(args: argparse.Namespace) -> int:
         args.docker_image,
         args.memory_mb,
         label,
+        jobs=args.jobs,
+        resume=args.resume,
     )
     print(f"wrote {args.output}")
+    if any(
+        reason.startswith("harness error:")
+        for attempt in run.attempts
+        for reason in attempt.reasons
+    ):
+        return 1
     return 0
 
 

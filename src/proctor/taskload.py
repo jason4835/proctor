@@ -52,7 +52,10 @@ def load_task(root: Path) -> Task:
     path = root / "task.yaml"
     if not path.is_file():
         raise TaskFormatError(f"{root}: missing task.yaml")
-    loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
+    try:
+        loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise TaskFormatError(f"{path}: invalid YAML: {exc}") from exc
     if not isinstance(loaded, dict):
         raise TaskFormatError(f"{path}: task.yaml must be a mapping")
     data: Mapping[str, object] = loaded

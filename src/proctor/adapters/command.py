@@ -6,7 +6,6 @@ from pathlib import Path
 from proctor.adapters.base import AgentAdapter
 from proctor.models import AgentResult, Task, message_event, tool_call_event, tool_result_event
 from proctor.sandbox import Sandbox
-from proctor.tools import MAX_SHELL_OUTPUT
 
 
 class CommandAdapter(AgentAdapter):
@@ -38,7 +37,7 @@ class CommandAdapter(AgentAdapter):
             stdin=task.prompt,
             prompt_file=prompt_path,
         )
-        output = (result.stdout + result.stderr)[:MAX_SHELL_OUTPUT]
+        output = result.stdout + result.stderr
         events.append(
             tool_result_event("run_shell", result.returncode == 0 and not result.timed_out, output)
         )

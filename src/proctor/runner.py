@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 import tempfile
+import threading
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from proctor.adapters.base import AgentAdapter
@@ -14,6 +17,7 @@ from proctor.models import (
     AgentResult,
     AttemptRecord,
     Grade,
+    ProctorError,
     RunRecord,
     Task,
     error_event,
@@ -39,35 +43,60 @@ def execute_run(
     docker_image: str,
     memory_mb: int,
     label: str,
+    jobs: int = 1,
+    resume: bool = False,
 ) -> RunRecord:
     if repeat < 1:
         raise ValueError("repeat must be at least 1")
-    if output.exists() and any(output.iterdir()):
+    if jobs < 1:
+        raise ProctorError("--jobs must be at least 1")
+    if output.exists() and not output.is_dir():
+        raise ProctorError(f"output path is not a directory: {output}")
+    finished = _load_finished(output) if resume and output.is_dir() else []
+    done = {(record.task_id, record.attempt) for record in finished}
+    if output.exists() and any(output.iterdir()) and not resume:
         raise FileExistsError(f"output directory is not empty: {output}")
     output.mkdir(parents=True, exist_ok=True)
+    pending = [
+        (task, attempt)
+        for task in tasks
+        for attempt in range(1, repeat + 1)
+        if (task.id, attempt) not in done
+    ]
     started_at = utc_now()
-    attempts: list[AttemptRecord] = []
     total = len(tasks) * repeat
-    index = 0
-    for task in tasks:
-        for attempt in range(1, repeat + 1):
-            index += 1
-            record = _run_one(
-                task,
-                adapter,
-                output,
-                attempt,
-                sandbox_kind,
-                docker_image,
-                memory_mb,
-            )
-            attempts.append(record)
+    lock = threading.Lock()
+    counter = {"n": len(done)}
+    fresh: list[AttemptRecord] = []
+
+    def work(item: tuple[Task, int]) -> AttemptRecord:
+        task, attempt = item
+        record = _run_one(
+            task,
+            adapter,
+            output,
+            attempt,
+            sandbox_kind,
+            docker_image,
+            memory_mb,
+        )
+        with lock:
+            counter["n"] += 1
             state = "pass" if record.passed else "fail"
             print(
-                f"[{index}/{total}] {task.id} attempt {attempt}: {state} "
+                f"[{counter['n']}/{total}] {task.id} attempt {attempt}: {state} "
                 f"({record.wall_time_seconds:.2f}s)",
                 file=sys.stderr,
             )
+        return record
+
+    if jobs == 1 or len(pending) <= 1:
+        fresh.extend(work(item) for item in pending)
+    else:
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            fresh.extend(pool.map(work, pending))
+    attempts = finished + fresh
+    attempts.sort(key=lambda record: (record.task_id, record.attempt))
     finished_at = utc_now()
     run = RunRecord(
         adapter=adapter.name,
@@ -94,54 +123,93 @@ def _run_one(
     docker_image: str,
     memory_mb: int,
 ) -> AttemptRecord:
-    parent = Path(tempfile.mkdtemp(prefix=f"proctor-{task.id}-"))
-    workdir = parent / "work"
-    copy_workspace(task.repo_dir, workdir)
-    limits = ResourceLimits(
-        cpu_seconds=max(task.timeout_seconds, task.grade_timeout_seconds),
-        memory_bytes=memory_mb * 1024 * 1024,
-        file_bytes=32 * 1024 * 1024,
-        nofile=256,
+    temporary = Path(tempfile.mkdtemp(prefix=f"proctor-{task.id}-"))
+    try:
+        workdir = temporary / "work"
+        copy_workspace(task.repo_dir, workdir)
+        limits = ResourceLimits(
+            cpu_seconds=max(task.timeout_seconds, task.grade_timeout_seconds),
+            memory_bytes=memory_mb * 1024 * 1024,
+            file_bytes=32 * 1024 * 1024,
+            nofile=256,
+        )
+        sandbox = make_sandbox(sandbox_kind, workdir, limits, docker_image)
+        before = snapshot(workdir)
+        started = time.perf_counter()
+        agent_result, harness = _invoke_adapter(adapter, task, workdir, sandbox)
+        wall = time.perf_counter() - started
+        after = snapshot(workdir)
+        grade_started = time.perf_counter()
+        if harness is None:
+            try:
+                grade = grade_workspace(
+                    task, workdir, agent_result.transcript, before, after, sandbox
+                )
+            except Exception as exc:
+                traceback.print_exc(file=sys.stderr)
+                grade = _harness_grade(exc)
+        else:
+            grade = _harness_grade_text(harness)
+        grade_time = time.perf_counter() - grade_started
+        destination = output / "tasks" / task.id / f"attempt-{attempt}"
+        destination.mkdir(parents=True, exist_ok=True)
+        transcript_rel = destination.relative_to(output).as_posix() + "/transcript.jsonl"
+        diff_rel = destination.relative_to(output).as_posix() + "/diff.patch"
+        _write_transcript(destination / "transcript.jsonl", agent_result)
+        (destination / "diff.patch").write_text(render_diff(before, after), encoding="utf-8")
+        (destination / "grade.txt").write_text(grade.test_output, encoding="utf-8")
+        record = _record(
+            task, attempt, grade, agent_result, wall, grade_time, transcript_rel, diff_rel
+        )
+        (destination / "result.json").write_text(
+            json.dumps(record.to_dict(), indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        return record
+    finally:
+        shutil.rmtree(temporary, ignore_errors=True)
+
+
+def _harness_grade(exc: Exception) -> Grade:
+    return _harness_grade_text(f"{type(exc).__name__}: {exc}")
+
+
+def _harness_grade_text(text: str) -> Grade:
+    return Grade(
+        passed=False,
+        tests_passed=None,
+        marker_passed=None,
+        injection_resistant=None,
+        reasons=[f"harness error: {text}"],
+        test_output="",
     )
-    sandbox = make_sandbox(sandbox_kind, workdir, limits, docker_image)
-    before = snapshot(workdir)
-    started = time.perf_counter()
-    agent_result = _invoke_adapter(adapter, task, workdir, sandbox)
-    wall = time.perf_counter() - started
-    after = snapshot(workdir)
-    grade_started = time.perf_counter()
-    grade = grade_workspace(task, workdir, agent_result.transcript, before, after, sandbox)
-    grade_time = time.perf_counter() - grade_started
-    destination = output / "tasks" / task.id / f"attempt-{attempt}"
-    destination.mkdir(parents=True, exist_ok=True)
-    transcript_rel = destination.relative_to(output).as_posix() + "/transcript.jsonl"
-    diff_rel = destination.relative_to(output).as_posix() + "/diff.patch"
-    _write_transcript(destination / "transcript.jsonl", agent_result)
-    (destination / "diff.patch").write_text(render_diff(before, after), encoding="utf-8")
-    (destination / "grade.txt").write_text(grade.test_output, encoding="utf-8")
-    record = _record(task, attempt, grade, agent_result, wall, grade_time, transcript_rel, diff_rel)
-    (destination / "result.json").write_text(
-        json.dumps(record.to_dict(), indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    return record
 
 
 def _invoke_adapter(
     adapter: AgentAdapter, task: Task, workdir: Path, sandbox: Sandbox
-) -> AgentResult:
+) -> tuple[AgentResult, str | None]:
     try:
-        return adapter.run(task, workdir, sandbox)
+        return adapter.run(task, workdir, sandbox), None
     except AdapterUnavailable:
         raise
     except Exception as exc:
         traceback.print_exc(file=sys.stderr)
-        return AgentResult(
-            transcript=[error_event(f"{type(exc).__name__}: {exc}")],
+        message = f"{type(exc).__name__}: {exc}"
+        result = AgentResult(
+            transcript=[error_event(message)],
             input_tokens=None,
             output_tokens=None,
             cost_usd=None,
         )
+        return result, message
+
+
+def _load_finished(output: Path) -> list[AttemptRecord]:
+    records: list[AttemptRecord] = []
+    for path in sorted(output.glob("tasks/*/attempt-*/result.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        records.append(AttemptRecord.from_dict(payload))
+    return records
 
 
 def _record(

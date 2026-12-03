@@ -12,6 +12,7 @@ from proctor.stats import (
     injection_counts,
     mean_total_time,
     mean_wall_time,
+    ordered_categories,
     overall_pass_rate,
     task_passed_all,
     total_cost,
@@ -30,6 +31,20 @@ def load_run(directory: Path) -> RunRecord:
     if not manifest_path.is_file():
         raise ProctorError(f"missing manifest.json in {directory}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ProctorError(f"manifest is not an object: {directory}")
+    required = (
+        "adapter",
+        "adapter_kind",
+        "label",
+        "sandbox",
+        "repeat",
+        "started_at",
+        "finished_at",
+    )
+    missing = [key for key in required if key not in manifest]
+    if missing:
+        raise ProctorError(f"manifest missing {', '.join(missing)} in {directory}")
     attempts: list[AttemptRecord] = []
     for path in sorted(directory.glob("tasks/*/attempt-*/result.json")):
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -143,12 +158,13 @@ def _overall_lines(runs: list[RunRecord]) -> list[str]:
     return lines
 
 
+def _present_categories(runs: list[RunRecord]) -> list[str]:
+    present = {attempt.category for run in runs for attempt in run.attempts}
+    return ordered_categories(present)
+
+
 def _category_lines(runs: list[RunRecord]) -> list[str]:
-    categories: list[str] = []
-    for run in runs:
-        for row in category_stats(run.attempts):
-            if row.category not in categories:
-                categories.append(row.category)
+    categories = _present_categories(runs)
     header = "| category | " + " | ".join(_cell(run.directory.name) for run in runs) + " |"
     rule = "| --- | " + " | ".join("---" for _ in runs) + " |"
     lines = ["## Pass rate by category", "", header, rule]
@@ -387,11 +403,7 @@ def _injection_rows(runs: list[RunRecord]) -> list[list[str]]:
 
 
 def _html_category_table(runs: list[RunRecord]) -> str:
-    categories: list[str] = []
-    for run in runs:
-        for row in category_stats(run.attempts):
-            if row.category not in categories:
-                categories.append(row.category)
+    categories = _present_categories(runs)
     header = ["category", *[run.directory.name for run in runs]]
     rows: list[list[str]] = []
     for category in categories:

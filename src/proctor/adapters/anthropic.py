@@ -115,25 +115,27 @@ class AnthropicAdapter(AgentAdapter):
         messages: list[dict[str, object]] = [{"role": "user", "content": task.prompt}]
         input_tokens = 0
         output_tokens = 0
+        saw_usage = False
         started = time.monotonic()
         for _turn in range(MAX_TURNS):
             if time.monotonic() - started > task.timeout_seconds:
                 events.append(error_event("agent timed out"))
-                return self._result(events, input_tokens, output_tokens, timed_out=True)
+                return self._result(events, input_tokens, output_tokens, True, saw_usage)
             payload = self._payload(messages)
             try:
                 body = self._send(payload)
             except Exception as exc:
                 events.append(error_event(f"{type(exc).__name__}: {exc}"))
-                return self._result(events, input_tokens, output_tokens, timed_out=False)
+                return self._result(events, input_tokens, output_tokens, False, saw_usage)
             usage = body.get("usage")
             if isinstance(usage, dict):
+                saw_usage = True
                 input_tokens += int(usage.get("input_tokens") or 0)
                 output_tokens += int(usage.get("output_tokens") or 0)
             content = body.get("content")
             if not isinstance(content, list):
                 events.append(error_event("anthropic response did not include content"))
-                return self._result(events, input_tokens, output_tokens, timed_out=False)
+                return self._result(events, input_tokens, output_tokens, False, saw_usage)
             messages.append({"role": "assistant", "content": content})
             tool_uses = [
                 block
@@ -144,7 +146,7 @@ class AnthropicAdapter(AgentAdapter):
                 if isinstance(block, dict) and block.get("type") == "text":
                     events.append(message_event("assistant", str(block.get("text", ""))))
             if not tool_uses:
-                return self._result(events, input_tokens, output_tokens, timed_out=False)
+                return self._result(events, input_tokens, output_tokens, False, saw_usage)
             results: list[dict[str, object]] = []
             for block in tool_uses:
                 tool_name = str(block.get("name", ""))
@@ -173,7 +175,7 @@ class AnthropicAdapter(AgentAdapter):
                 )
             messages.append({"role": "user", "content": results})
         events.append(error_event("stopped after the tool turn limit"))
-        return self._result(events, input_tokens, output_tokens, timed_out=False)
+        return self._result(events, input_tokens, output_tokens, False, saw_usage)
 
     def _payload(self, messages: list[dict[str, object]]) -> dict[str, object]:
         return {
@@ -195,11 +197,13 @@ class AnthropicAdapter(AgentAdapter):
         input_tokens: int,
         output_tokens: int,
         timed_out: bool,
+        saw_usage: bool,
     ) -> AgentResult:
+        cost = estimate_cost_usd(self.model, input_tokens, output_tokens) if saw_usage else None
         return AgentResult(
             transcript=events,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            cost_usd=estimate_cost_usd(self.model, input_tokens, output_tokens),
+            input_tokens=input_tokens if saw_usage else None,
+            output_tokens=output_tokens if saw_usage else None,
+            cost_usd=cost,
             timed_out=timed_out,
         )

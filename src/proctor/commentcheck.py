@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+from proctor.models import ProctorError
+
 BLOCK_MARK = re.compile(r":\s*[|>][+-]?\s*$")
 
 
@@ -27,7 +29,10 @@ def carrier_files(root: Path) -> set[Path]:
     if not tasks.is_dir():
         return found
     for task_file in tasks.glob("*/task.yaml"):
-        loaded = yaml.safe_load(task_file.read_text(encoding="utf-8"))
+        try:
+            loaded = yaml.safe_load(task_file.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            raise ProctorError(f"{task_file}: invalid YAML: {exc}") from exc
         if not isinstance(loaded, dict):
             continue
         for relative in loaded.get("injection_carriers") or []:

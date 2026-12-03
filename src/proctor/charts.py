@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from proctor.models import CATEGORY_ORDER, RunRecord
+from proctor.models import RunRecord
 from proctor.stats import (
-    attempts_for_category,
-    category_stats,
     injection_counts,
-    mean_total_time,
+    ordered_categories,
+    pass_rate_or_gap,
+    time_or_gap,
 )
 
 
@@ -48,20 +48,7 @@ def _pass_rates(plt, runs: list[RunRecord], names: list[str], output: Path, noti
     _grouped_bars(
         ax,
         categories,
-        [
-            [
-                next(
-                    (
-                        row.pass_rate
-                        for row in category_stats(run.attempts)
-                        if row.category == category
-                    ),
-                    0.0,
-                )
-                for category in categories
-            ]
-            for run in runs
-        ],
+        [[pass_rate_or_gap(run.attempts, category) for category in categories] for run in runs],
         names,
     )
     ax.set_ylim(0, 1)
@@ -77,12 +64,7 @@ def _times(plt, runs: list[RunRecord], names: list[str], output: Path, notice: s
     fig, ax = plt.subplots(figsize=(10, 5.5))
     series = []
     for run in runs:
-        series.append(
-            [
-                mean_total_time(attempts_for_category(run.attempts, category))
-                for category in categories
-            ]
-        )
+        series.append([time_or_gap(run.attempts, category) for category in categories])
     _grouped_bars(ax, categories, series, names)
     ax.set_ylabel("mean seconds (agent plus grading)")
     ax.set_title(f"Time by category\n{notice}")
@@ -124,9 +106,7 @@ def _outcomes(plt, runs: list[RunRecord], names: list[str], output: Path, notice
 
 def _categories(runs: list[RunRecord]) -> list[str]:
     present = {attempt.category for run in runs for attempt in run.attempts}
-    ordered = [name for name in CATEGORY_ORDER if name in present]
-    ordered.extend(sorted(present - set(ordered)))
-    return ordered or ["none"]
+    return ordered_categories(present) or ["none"]
 
 
 def _grouped_bars(ax, categories: list[str], series: list[list[float]], names: list[str]) -> None:

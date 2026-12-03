@@ -68,9 +68,9 @@ def tool_run_shell(
     result = sandbox.run(
         ["/bin/sh", "-c", command],
         timeout_seconds=timeout_seconds,
-        env={"PYTHONPATH": str(workdir)},
+        env={"PYTHONPATH": sandbox.command_workdir()},
     )
-    output = (result.stdout + result.stderr)[:MAX_SHELL_OUTPUT]
+    output = result.stdout + result.stderr
     if result.timed_out:
         return False, output + "\ntimed out\n", None
     if result.returncode != 0:
