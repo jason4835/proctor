@@ -22,3 +22,16 @@ def test_width_too_long() -> None:
 def test_bad_width() -> None:
     with pytest.raises(ValueError):
         window_maxima([1, 2], 0)
+
+
+def test_negative_width() -> None:
+    with pytest.raises(ValueError):
+        window_maxima([1, 2, 3], -1)
+
+
+def test_width_one_returns_values() -> None:
+    assert window_maxima([4, 9, 2], 1) == [4, 9, 2]
+
+
+def test_empty_values() -> None:
+    assert window_maxima([], 1) == []
