@@ -133,7 +133,13 @@ def _match_pattern(pattern: str, project_root: Path) -> list[Path]:
     if direct.is_dir() and (direct / "task.yaml").is_file():
         return [direct]
     matched: list[Path] = []
-    for candidate in sorted(project_root.glob(pattern)):
+    if direct.is_absolute():
+        base = Path(direct.anchor)
+        relative = str(direct.relative_to(direct.anchor))
+    else:
+        base = project_root
+        relative = pattern
+    for candidate in sorted(base.glob(relative)):
         if candidate.is_dir() and (candidate / "task.yaml").is_file():
             matched.append(candidate)
         elif candidate.name == "task.yaml":
