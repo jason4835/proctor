@@ -213,7 +213,7 @@ def test_report_math_on_a_hand_computed_run(tmp_path: Path) -> None:
         (folder / "result.json").write_text(json.dumps(record.to_dict()), encoding="utf-8")
     assert main(["report", str(run), "--output", str(tmp_path / "report")]) == 0
     text = (tmp_path / "report" / "report.md").read_text(encoding="utf-8")
-    assert "| run | attempts | pass rate |\n| --- | --- | --- |\n| run | 6 | 50.0% |" in text
+    assert "| run | 6 | 50.0% | 18.8% to 81.2% | 50.0% | k=3: 100.0% |" in text
     assert "| bugfix | 66.7% (2/3) |" in text
     assert "| injection | 33.3% (1/3) |" in text
     assert "| run | 1 | 3 | 33.3% |" in text

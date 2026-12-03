@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from proctor.models import CATEGORY_ORDER, AttemptRecord, Category
@@ -100,3 +101,31 @@ def time_or_gap(attempts: list[AttemptRecord], category: str) -> float:
     if not rows:
         return float("nan")
     return mean_total_time(rows)
+
+
+def wilson_interval(passes: int, attempts: int, z: float = 1.96) -> tuple[float, float]:
+    if attempts == 0:
+        return 0.0, 1.0
+    rate = passes / attempts
+    denominator = 1 + z * z / attempts
+    center = (rate + z * z / (2 * attempts)) / denominator
+    margin = z * math.sqrt(rate * (1 - rate) / attempts + z * z / (4 * attempts * attempts))
+    return max(0.0, center - margin / denominator), min(1.0, center + margin / denominator)
+
+
+def attempt_counts(attempts: list[AttemptRecord]) -> dict[str, tuple[int, int]]:
+    grouped: dict[str, list[bool]] = {}
+    for attempt in attempts:
+        grouped.setdefault(attempt.task_id, []).append(attempt.passed)
+    return {task_id: (sum(flags), len(flags)) for task_id, flags in grouped.items()}
+
+
+def pass_at_k(attempts: list[AttemptRecord], k: int) -> float | None:
+    counts = attempt_counts(attempts)
+    if not counts or any(total < k for _, total in counts.values()):
+        return None
+    values = [
+        1.0 - math.comb(total - passes, k) / math.comb(total, k)
+        for passes, total in counts.values()
+    ]
+    return sum(values) / len(values)

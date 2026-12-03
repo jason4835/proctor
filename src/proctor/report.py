@@ -7,6 +7,7 @@ from pathlib import Path
 from proctor.charts import write_charts
 from proctor.models import AttemptRecord, ProctorError, RunRecord
 from proctor.stats import (
+    attempt_counts,
     category_stats,
     flaky_task_ids,
     injection_counts,
@@ -14,8 +15,10 @@ from proctor.stats import (
     mean_wall_time,
     ordered_categories,
     overall_pass_rate,
+    pass_at_k,
     task_passed_all,
     total_cost,
+    wilson_interval,
 )
 
 CHARTS: tuple[str, ...] = (
@@ -148,14 +151,42 @@ def _overall_lines(runs: list[RunRecord]) -> list[str]:
             "as passed only when every attempt passed."
         ),
         "",
-        "| run | attempts | pass rate |",
-        "| --- | --- | --- |",
+        "| " + " | ".join(OVERALL_HEADER) + " |",
+        "| " + " | ".join("---" for _ in OVERALL_HEADER) + " |",
     ]
-    for run in runs:
-        rate = _pct(overall_pass_rate(run.attempts))
-        lines.append(f"| {_cell(run.directory.name)} | {len(run.attempts)} | {rate} |")
+    for row in _overall_rows(runs):
+        lines.append("| " + " | ".join(_cell(item) for item in row) + " |")
+    lines.append("")
+    lines.append(
+        "The interval is a 95 percent Wilson score interval over attempts. "
+        "pass@k is the unbiased estimator averaged over tasks, with k set to the "
+        "smallest number of attempts any task has."
+    )
     lines.append("")
     return lines
+
+
+OVERALL_HEADER = ["run", "attempts", "pass rate", "95% interval", "pass@1", "pass@k"]
+
+
+def _overall_rows(runs: list[RunRecord]) -> list[list[str]]:
+    rows = []
+    for run in runs:
+        passes = sum(1 for attempt in run.attempts if attempt.passed)
+        low, high = wilson_interval(passes, len(run.attempts))
+        smallest = min(total for _, total in attempt_counts(run.attempts).values())
+        at_k = pass_at_k(run.attempts, smallest)
+        rows.append(
+            [
+                run.directory.name,
+                str(len(run.attempts)),
+                _pct(overall_pass_rate(run.attempts)),
+                f"{_pct(low)} to {_pct(high)}",
+                _pct(pass_at_k(run.attempts, 1) or 0.0),
+                f"k={smallest}: {_pct(at_k or 0.0)}",
+            ]
+        )
+    return rows
 
 
 def _present_categories(runs: list[RunRecord]) -> list[str]:
@@ -324,14 +355,7 @@ def _html_from_markdown_sections(runs: list[RunRecord]) -> str:
         _html_table_section(
             "Runs", ["run", "adapter", "kind", "sandbox", "repeat", "label"], _run_rows(runs)
         ),
-        _html_table_section(
-            "Overall",
-            ["run", "attempts", "pass rate"],
-            [
-                [run.directory.name, str(len(run.attempts)), _pct(overall_pass_rate(run.attempts))]
-                for run in runs
-            ],
-        ),
+        _html_table_section("Overall", OVERALL_HEADER, _overall_rows(runs)),
         (
             "<p>Pass rate counts every attempt. The comparison table counts a task "
             "as passed only when every attempt passed.</p>"

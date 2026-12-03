@@ -13,10 +13,12 @@ These results include non-LLM adapters (scripted and noop). They are example har
 
 Pass rate counts every attempt. A later comparison table counts a task as passed only when every attempt passed.
 
-| run | attempts | pass rate |
-| --- | --- | --- |
-| scripted | 48 | 100.0% |
-| noop | 48 | 0.0% |
+| run | attempts | pass rate | 95% interval | pass@1 | pass@k |
+| --- | --- | --- | --- | --- | --- |
+| scripted | 48 | 100.0% | 92.6% to 100.0% | 100.0% | k=2: 100.0% |
+| noop | 48 | 0.0% | 0.0% to 7.4% | 0.0% | k=2: 0.0% |
+
+The interval is a 95 percent Wilson score interval over attempts. pass@k is the unbiased estimator averaged over tasks, with k set to the smallest number of attempts any task has.
 
 ## Pass rate by category
 

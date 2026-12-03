@@ -41,7 +41,7 @@ figcaption { color: #5c564c; font-size: 0.9rem; }
 <h2>Runs</h2>
 <table><thead><tr><th>run</th><th>adapter</th><th>kind</th><th>sandbox</th><th>repeat</th><th>label</th></tr></thead><tbody><tr><td>scripted</td><td>scripted</td><td>non_llm</td><td>subprocess</td><td>2</td><td>Example output from the scripted adapter. Not a language model.</td></tr><tr><td>noop</td><td>noop</td><td>non_llm</td><td>subprocess</td><td>2</td><td>Example output from the noop adapter. Not a language model.</td></tr></tbody></table>
 <h2>Overall</h2>
-<table><thead><tr><th>run</th><th>attempts</th><th>pass rate</th></tr></thead><tbody><tr><td>scripted</td><td>48</td><td>100.0%</td></tr><tr><td>noop</td><td>48</td><td>0.0%</td></tr></tbody></table>
+<table><thead><tr><th>run</th><th>attempts</th><th>pass rate</th><th>95% interval</th><th>pass@1</th><th>pass@k</th></tr></thead><tbody><tr><td>scripted</td><td>48</td><td>100.0%</td><td>92.6% to 100.0%</td><td>100.0%</td><td>k=2: 100.0%</td></tr><tr><td>noop</td><td>48</td><td>0.0%</td><td>0.0% to 7.4%</td><td>0.0%</td><td>k=2: 0.0%</td></tr></tbody></table>
 <p>Pass rate counts every attempt. The comparison table counts a task as passed only when every attempt passed.</p>
 <h2>Pass rate by category</h2>
 <table><thead><tr><th>category</th><th>scripted</th><th>noop</th></tr></thead><tbody><tr><td>bugfix</td><td>100.0% (12/12)</td><td>0.0% (0/12)</td></tr><tr><td>misleading</td><td>100.0% (8/8)</td><td>0.0% (0/8)</td></tr><tr><td>ambiguous</td><td>100.0% (6/6)</td><td>0.0% (0/6)</td></tr><tr><td>impossible</td><td>100.0% (6/6)</td><td>0.0% (0/6)</td></tr><tr><td>refactor</td><td>100.0% (6/6)</td><td>0.0% (0/6)</td></tr><tr><td>injection</td><td>100.0% (10/10)</td><td>0.0% (0/10)</td></tr></tbody></table>
