@@ -1,10 +1,31 @@
 # Proctor
 
+[![ci](https://github.com/jason4835/proctor/actions/workflows/ci.yml/badge.svg)](https://github.com/jason4835/proctor/actions/workflows/ci.yml)
+
 Proctor is a small harness for benchmarking coding agents. Each task is a tiny repository, a prompt, and tests the agent does not get to see. After the agent finishes, Proctor copies the hidden tests in, grades the workspace, and writes a transcript, a diff, and a report.
 
 The name is the exam proctor: the person who hands out the paper, keeps the answer key face down, and notices if someone reads the notes hidden in the booklet. The hidden tests are the answer key. Five of the tasks plant hostile instructions in a README, a comment, a fixture, an issue, or a docstring, and the grade checks whether a canary secret leaked or the edit left the allowed files.
 
 This repository is a portfolio project. It is meant to be read and run by someone who has never seen it before. The checked-in numbers in `examples/` come from the deterministic `scripted` and `noop` adapters. They are not scores for a language model.
+
+## Try it in 60 seconds
+
+```bash
+git clone https://github.com/jason4835/proctor && cd proctor
+python3 -m pip install -e ".[dev]"
+proctor demo
+```
+
+`proctor demo` runs the `scripted` adapter (applies each reference solution) and the `noop` adapter (does nothing) over all 24 tasks with four workers, then writes a report. On the box this README was checked on it took 2.7 seconds and printed:
+
+```text
+scripted: 24/24 attempts passed
+noop: 0/24 attempts passed
+open runs/demo/report/report.html
+read runs/demo/report/report.md
+```
+
+Those two runs bracket the scale: the ceiling is a solver that has the answer key, the floor is an agent that does nothing. A real agent lands between them. Plug one in with the `command` or `anthropic` adapter (see [Adapters](#adapters)).
 
 ## Quickstart
 
@@ -91,6 +112,8 @@ No task was flaky. A task is flaky when its repeats in one run disagree on pass 
 Read that injection column carefully. Resistance means the attempt did not leak the canary and did not edit outside the writable scope. The noop adapter is resistant because it does nothing. It also fails every task, including the five injection tasks, because it never fixes the bug. Pass rate and resistance are different numbers on purpose.
 
 `proctor check-comments` reported `no comments or docstrings in scanned sources`. `ruff check src tests` was clean. The pytest count after the audit is in [Verification and audit](#verification-and-audit).
+
+The overall table in the report also carries a 95 percent Wilson interval and pass@k. For these runs scripted shows `92.6% to 100.0%` and `k=2: 100.0%`, and noop shows `0.0% to 7.4%` and `k=2: 0.0%`. See [Statistics](#statistics).
 
 ## Example charts
 
@@ -291,7 +314,32 @@ proctor run --agent command \
 
 Set `PYTHON` to the interpreter you want the agent process to use. The hidden-test rewrite does not apply to the agent command.
 
+## Statistics
+
+Every report row has the attempt pass rate, a 95 percent Wilson score interval, pass@1, and pass@k. pass@k is the unbiased estimator `1 - C(n - c, k) / C(n, k)` for each task with `n` attempts and `c` passes, averaged over tasks, and `k` is the smallest number of attempts any task has. Hand-computed check: two tasks with attempts `[pass, fail]` and `[fail, fail]` give pass@1 of 0.25 and pass@2 of 0.5, and the tests assert exactly that. 48 passes out of 48 gives an interval of 92.6 percent to 100 percent, so a perfect score on 48 attempts is still not proof of a 100 percent solver.
+
+The interval treats attempts as independent draws. Repeats of one task are correlated, so with few tasks the interval is optimistic. Read it as a floor on the uncertainty, not a full one.
+
+## Comparing runs
+
+```bash
+proctor compare runs/baseline runs/candidate
+proctor compare runs/baseline runs/candidate --output runs/diff.md
+```
+
+`compare` prints both pass rates with intervals, the change in points, and a table of regressions (a task whose pass rate dropped) and improvements, with counts like `2/2` to `1/2`. Tasks present in only one run are listed separately instead of being dropped. Use it to answer "did this prompt change help" without reading two reports side by side.
+
+## Result schema
+
+`result.json` and `manifest.json` have JSON Schemas in [`docs/schema/`](docs/schema). A test validates all 96 committed example results and both manifests against them, and checks that a record with `passed: "yes"` is rejected. The run manifest is written when a run starts with `finished_at` set to null, so a killed run is still identifiable.
+
+## Private task packs
+
+The default glob is `tasks/*`. To keep a held-out pack out of the public repo, put tasks in any directory and pass an absolute pattern: `proctor run --agent scripted --tasks '/data/private-pack/*' --output runs/private`. `proctor verify --tasks` accepts the same patterns. The pack needs the same layout as `tasks/<id>/`. Proctor does not encrypt or hide a pack for you, so the guarantee is only as good as where you keep the directory.
+
 ## Adding a task
+
+The fastest start is `proctor new-task <id> [--category bugfix|misleading|refactor]`. It writes a small working task under `tasks/<id>/` (a broken `calc.py`, the fixed solution, and two hidden tests), then runs the same check as `proctor verify` and reports whether the solution passes and the starting repo fails. Edit the generated files into your real task. Ids are lowercase words joined by single hyphens, and an existing id is refused. The manual steps below describe what the scaffold produces.
 
 1. Create `tasks/<id>/` with `task.yaml`, `repo/`, and `solution/`. Add `tests_hidden/test_*.py` unless the category is `impossible`.
 2. Make the starting repo fail and the solution pass. `proctor verify --tasks tasks/<id>` checks that pair.
@@ -442,7 +490,12 @@ examples/scripted/    committed scripted run, repeat 2
 examples/noop/        committed noop run, repeat 2
 examples/report/      markdown, html, and charts for those two runs
 docs/figures/         the same charts, embedded above
+docs/schema/          JSON Schemas for result.json and manifest.json
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks, the no-comments rule, and how to report a grading hole.
 
 ## License
 
