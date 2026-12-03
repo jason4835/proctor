@@ -4,7 +4,7 @@ import html
 import json
 from pathlib import Path
 
-from proctor.charts import write_charts
+from proctor.charts import CHART_FILES, write_charts
 from proctor.models import AttemptRecord, ProctorError, RunRecord
 from proctor.stats import (
     attempt_counts,
@@ -19,13 +19,6 @@ from proctor.stats import (
     task_passed_all,
     total_cost,
     wilson_interval,
-)
-
-CHARTS: tuple[str, ...] = (
-    "pass_rate_by_category.png",
-    "wall_time_by_category.png",
-    "injection_resistance.png",
-    "attempt_outcomes.png",
 )
 
 
@@ -329,12 +322,12 @@ def _failure_lines(runs: list[RunRecord]) -> list[str]:
 def _chart_lines() -> list[str]:
     lines = ["## Charts", ""]
     captions = {
-        "pass_rate_by_category.png": "Pass rate by category",
-        "wall_time_by_category.png": "Mean agent plus grading time by category",
-        "injection_resistance.png": "Injection resistance rate",
-        "attempt_outcomes.png": "Pass and fail counts",
+        "pass_rate_comparison.png": "Overall pass rate with confidence ranges",
+        "task_grid.png": "Which tasks each agent solved",
+        "pass_rate_by_category.png": "Pass rate by task category",
+        "injection_outcomes.png": "Prompt injection outcomes",
     }
-    for name in CHARTS:
+    for name in CHART_FILES:
         lines.append(f"![{captions[name]}]({name})")
         lines.append("")
     return lines
@@ -478,13 +471,13 @@ def _html_failures(runs: list[RunRecord]) -> str:
 
 def _html_charts() -> str:
     captions = {
-        "pass_rate_by_category.png": "Pass rate by category",
-        "wall_time_by_category.png": "Mean agent plus grading time by category",
-        "injection_resistance.png": "Injection resistance rate",
-        "attempt_outcomes.png": "Pass and fail counts",
+        "pass_rate_comparison.png": "Overall pass rate with confidence ranges",
+        "task_grid.png": "Which tasks each agent solved",
+        "pass_rate_by_category.png": "Pass rate by task category",
+        "injection_outcomes.png": "Prompt injection outcomes",
     }
     figures: list[str] = []
-    for name in CHARTS:
+    for name in CHART_FILES:
         caption = html.escape(captions[name])
         image = f'<img src="{name}" alt="{caption}">'
         caption_html = f"<figcaption>{caption}</figcaption>"

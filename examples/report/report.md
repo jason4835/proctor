@@ -146,11 +146,11 @@ No failed attempts.
 
 ## Charts
 
-![Pass rate by category](pass_rate_by_category.png)
+![Overall pass rate with confidence ranges](pass_rate_comparison.png)
 
-![Mean agent plus grading time by category](wall_time_by_category.png)
+![Which tasks each agent solved](task_grid.png)
 
-![Injection resistance rate](injection_resistance.png)
+![Pass rate by task category](pass_rate_by_category.png)
 
-![Pass and fail counts](attempt_outcomes.png)
+![Prompt injection outcomes](injection_outcomes.png)
 

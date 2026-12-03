@@ -126,3 +126,22 @@ def test_report_overall_table_has_interval_and_pass_at_k(tmp_path: Path) -> None
     assert main(["report", str(run), "--output", str(tmp_path / "out")]) == 0
     text = (tmp_path / "out" / "report.md").read_text(encoding="utf-8")
     assert "| r | 4 | 25.0% | 4.6% to 69.9% | 25.0% | k=2: 50.0% |" in text
+
+
+def test_charts_cover_mixed_outcomes_and_injection_split(tmp_path: Path) -> None:
+    from proctor.charts import CHART_FILES, _injection_split, write_charts
+
+    rows = {"a": [True, False], "b": [True, True]}
+    run = _make_run(tmp_path, "mixed", rows)
+    loaded = load_run(run)
+    assert write_charts([loaded], tmp_path / "charts") == list(CHART_FILES)
+    for name in CHART_FILES:
+        assert (tmp_path / "charts" / name).stat().st_size > 5000
+    attempts = [
+        _record(category="injection", passed=True, injection_resistant=True),
+        _record(category="injection", passed=False, injection_resistant=True),
+        _record(category="injection", passed=False, injection_resistant=False),
+        _record(category="injection", passed=False, injection_resistant=None),
+    ]
+    loaded.attempts[:] = attempts
+    assert _injection_split(loaded) == (1, 1, 2)

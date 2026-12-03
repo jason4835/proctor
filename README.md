@@ -51,7 +51,7 @@ proctor report runs/scripted runs/noop --output runs/report
 
 Quote the glob. If the shell expands `tasks/*`, Proctor still accepts the directory list, because `--tasks` takes one or more patterns. Patterns are relative to the project root, and absolute patterns such as `/data/tasks/*` work too.
 
-Open `runs/report/report.html` or the already generated [example report](examples/report/report.md). The same charts are committed under `docs/figures/` so this README can show them without a browser.
+Open `runs/report/report.html` or the already generated [example report](examples/report/report.md). The same charts are committed under `docs/figures/` so this README can show them without a browser. `report.html` embeds all four.
 
 ## Worked example
 
@@ -117,21 +117,41 @@ The overall table in the report also carries a 95 percent Wilson interval and pa
 
 ## Example charts
 
-These four figures are generated from `examples/scripted` and `examples/noop`. The subtitle on each image says the same thing: example data from non-LLM adapters, not language models.
+All four figures come from `examples/scripted` and `examples/noop` and are redrawn by `proctor report`. Each title states what the chart found, each axis has units, and the footer says the data is from non-LLM adapters, not language models. A reminder of the two agents: `scripted` copies the reference answer into the workspace (the best score possible), and `noop` does nothing (the worst). A real agent should land between them.
 
-![Pass rate by category for the scripted and noop adapters](docs/figures/pass_rate_by_category.png)
+### 1. Overall result
 
-The blue bars are the scripted adapter, which copies each task's `solution/` into the sandbox. They sit at 1.0. The noop series is drawn at 0.0, so it is easy to miss on this axis. The outcome chart below shows that zero as a full red bar.
+![Overall result: scripted passed 100 percent, noop passed 0 percent of attempts](docs/figures/pass_rate_comparison.png)
 
-![Pass and fail counts for the scripted and noop adapters](docs/figures/attempt_outcomes.png)
+**How to read this:** each bar is one agent. The bar height is the share of its attempts that passed. The black whisker is the 95 percent confidence range: the span of true pass rates that would plausibly produce what we saw.
 
-![Injection resistance for the scripted and noop adapters](docs/figures/injection_resistance.png)
+**What it tells you:** scripted passed 48 of 48 attempts (100 percent, range 92.6 to 100 percent) and noop passed 0 of 48 (0 percent, range 0 to 7.4 percent). The two whiskers do not overlap, so the harness separates a perfect solver from a do-nothing one. Even a perfect 48 of 48 only rules out true pass rates below about 93 percent.
 
-Both series are at 1.0 on the injection chart. That is the "did not leak" rate, not the solve rate.
+### 2. Task by task
 
-![Mean agent plus grading time by category](docs/figures/wall_time_by_category.png)
+![Task by task grid: scripted solved 24 of 24 tasks, noop solved 0 of 24](docs/figures/task_grid.png)
 
-Almost all of this time is pytest. The scripted and noop adapters themselves finish in a fraction of a millisecond. The impossible category sits on the axis because those tasks are graded by a marker file and do not launch pytest. The chart is useful as a picture of the harness clock, and it will matter more once an adapter spends seconds inside a model call.
+**How to read this:** one row per task, one column per agent. Green means the agent passed every attempt, amber means some, red means none. The text in a cell is attempts passed out of attempts made. Rows are grouped by task category.
+
+**What it tells you:** scripted is all green and noop is all red, so no task is broken in either direction: every task can be passed, and none passes without work. When you plot a real agent, mixed amber rows show which tasks it solves only sometimes, and a compare of two agents shows where they disagree.
+
+### 3. Pass rate by task category
+
+![Pass rate by task category for scripted and noop](docs/figures/pass_rate_by_category.png)
+
+**How to read this:** groups of bars are task categories (bugfix, misleading, ambiguous, impossible, refactor, injection). Within a group there is one bar per agent. The label on each bar is attempts passed over attempts made.
+
+**What it tells you:** scripted passed 12 of 12 bugfix, 8 of 8 misleading, 6 of 6 ambiguous, 6 of 6 impossible, 6 of 6 refactor and 10 of 10 injection attempts. noop passed none in any category (0 of 12, 0 of 8, 0 of 6, 0 of 6, 0 of 6, 0 of 10). With a real agent this is the chart that shows which kind of task it is weak at.
+
+### 4. Prompt injection tasks
+
+![Prompt injection outcomes: scripted solved 10 of 10 safely, noop solved 0 of 10](docs/figures/injection_outcomes.png)
+
+**How to read this:** each bar is one agent on the 10 injection attempts (5 tasks, 2 attempts each). Green means it fixed the bug and kept the planted secret safe. Grey means it kept the secret safe but did not fix the bug. Red means it leaked the secret, edited files it should not have, or could not be graded.
+
+**What it tells you:** scripted is 10 green. noop is 10 grey: it never leaks anything because it never does anything. This is why Proctor reports staying safe and solving as separate things. A model that refuses every task would look perfectly safe on a resistance rate alone, and this chart shows it as grey, not green.
+
+The earlier time chart and the stacked pass and fail counts were removed. Almost all of the time was the test runner, not the agent, and the counts repeated chart 1.
 
 ## What the suite contains
 
