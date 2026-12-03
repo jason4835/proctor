@@ -52,10 +52,18 @@ def execute_run(
         raise ProctorError("--jobs must be at least 1")
     if output.exists() and not output.is_dir():
         raise ProctorError(f"output path is not a directory: {output}")
-    finished = _load_finished(output) if resume and output.is_dir() else []
-    done = {(record.task_id, record.attempt) for record in finished}
     if output.exists() and any(output.iterdir()) and not resume:
         raise FileExistsError(f"output directory is not empty: {output}")
+    if resume and output.is_dir():
+        _check_resumable(output, adapter, sandbox_kind)
+    finished = _load_finished(output) if resume and output.is_dir() else []
+    planned = {(task.id, attempt) for task in tasks for attempt in range(1, repeat + 1)}
+    done = {(record.task_id, record.attempt) for record in finished}
+    stray = sorted(done - planned)
+    if stray:
+        raise ProctorError(
+            f"output has results outside this run: {stray[0][0]} attempt {stray[0][1]}"
+        )
     output.mkdir(parents=True, exist_ok=True)
     pending = [
         (task, attempt)
@@ -64,6 +72,17 @@ def execute_run(
         if (task.id, attempt) not in done
     ]
     started_at = utc_now()
+    _write_manifest_payload(
+        output,
+        adapter=adapter.name,
+        adapter_kind=adapter.kind,
+        label=label,
+        sandbox=sandbox_kind,
+        repeat=repeat,
+        task_count=len(tasks),
+        started_at=started_at,
+        finished_at=None,
+    )
     total = len(tasks) * repeat
     lock = threading.Lock()
     counter = {"n": len(done)}
@@ -207,9 +226,33 @@ def _invoke_adapter(
 def _load_finished(output: Path) -> list[AttemptRecord]:
     records: list[AttemptRecord] = []
     for path in sorted(output.glob("tasks/*/attempt-*/result.json")):
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        records.append(AttemptRecord.from_dict(payload))
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            records.append(AttemptRecord.from_dict(payload))
+        except (ValueError, KeyError, TypeError, ProctorError):
+            path.unlink()
     return records
+
+
+def _check_resumable(output: Path, adapter: AgentAdapter, sandbox_kind: str) -> None:
+    path = output / "manifest.json"
+    if not path.is_file():
+        return
+    try:
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise ProctorError(f"unreadable manifest in {output}: {exc}") from exc
+    if not isinstance(recorded, dict):
+        raise ProctorError(f"manifest is not an object: {output}")
+    for key, current in (
+        ("adapter", adapter.name),
+        ("adapter_kind", adapter.kind),
+        ("sandbox", sandbox_kind),
+    ):
+        if recorded.get(key) != current:
+            raise ProctorError(
+                f"cannot resume: {key} was {recorded.get(key)!r} and is now {current!r}"
+            )
 
 
 def _record(
@@ -253,18 +296,43 @@ def _write_transcript(path: Path, result: AgentResult) -> None:
 
 
 def _write_manifest(run: RunRecord) -> None:
+    _write_manifest_payload(
+        run.directory,
+        adapter=run.adapter,
+        adapter_kind=run.adapter_kind,
+        label=run.label,
+        sandbox=run.sandbox,
+        repeat=run.repeat,
+        task_count=len({attempt.task_id for attempt in run.attempts}),
+        started_at=run.started_at,
+        finished_at=run.finished_at,
+    )
+
+
+def _write_manifest_payload(
+    directory: Path,
+    *,
+    adapter: str,
+    adapter_kind: str,
+    label: str,
+    sandbox: str,
+    repeat: int,
+    task_count: int,
+    started_at: str,
+    finished_at: str | None,
+) -> None:
     payload = {
-        "adapter": run.adapter,
-        "adapter_kind": run.adapter_kind,
-        "label": run.label,
-        "sandbox": run.sandbox,
-        "repeat": run.repeat,
-        "task_count": len({attempt.task_id for attempt in run.attempts}),
-        "started_at": run.started_at,
-        "finished_at": run.finished_at,
-        "llm": run.adapter_kind != "non_llm",
+        "adapter": adapter,
+        "adapter_kind": adapter_kind,
+        "label": label,
+        "sandbox": sandbox,
+        "repeat": repeat,
+        "task_count": task_count,
+        "started_at": started_at,
+        "finished_at": finished_at,
+        "llm": adapter_kind != "non_llm",
     }
-    (run.directory / "manifest.json").write_text(
+    (directory / "manifest.json").write_text(
         json.dumps(payload, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
