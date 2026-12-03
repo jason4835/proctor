@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proctor run manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "adapter", "adapter_kind", "label", "sandbox", "repeat", "task_count",
+    "started_at", "finished_at", "llm"
+  ],
+  "properties": {
+    "adapter": {"type": "string"},
+    "adapter_kind": {"enum": ["non_llm", "external"]},
+    "label": {"type": "string"},
+    "sandbox": {"enum": ["subprocess", "docker"]},
+    "repeat": {"type": "integer", "minimum": 1},
+    "task_count": {"type": "integer", "minimum": 0},
+    "started_at": {"type": "string"},
+    "finished_at": {"type": ["string", "null"]},
+    "llm": {"type": "boolean"}
+  }
+}

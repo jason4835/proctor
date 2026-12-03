@@ -7,9 +7,11 @@ from pathlib import Path
 from proctor import __version__
 from proctor.adapters import build_adapter, default_label
 from proctor.commentcheck import scan_project
+from proctor.compare import render_comparison
 from proctor.models import ProctorError
 from proctor.report import load_run, write_report
 from proctor.runner import execute_run
+from proctor.scaffold import scaffold_task, validate_task
 from proctor.taskload import discover_tasks, find_project_root
 from proctor.verify import verify_tasks
 
@@ -41,6 +43,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     verify_parser.add_argument("--tasks", nargs="+", default=["tasks/*"])
 
+    compare_parser = subparsers.add_parser("compare", help="diff two finished runs")
+    compare_parser.add_argument("base", type=Path)
+    compare_parser.add_argument("candidate", type=Path)
+    compare_parser.add_argument("--output", type=Path, default=None)
+
+    new_task_parser = subparsers.add_parser("new-task", help="scaffold and validate a task")
+    new_task_parser.add_argument("task_id")
+    new_task_parser.add_argument("--category", default="bugfix")
+
+    demo_parser = subparsers.add_parser("demo", help="run scripted and noop and write a report")
+    demo_parser.add_argument("--output", type=Path, default=Path("runs/demo"))
+
     subparsers.add_parser(
         "check-comments", help="fail if source comments or docstrings are present"
     )
@@ -55,6 +69,12 @@ def main(argv: list[str] | None = None) -> int:
             return _verify(args)
         if args.command == "check-comments":
             return _check_comments()
+        if args.command == "compare":
+            return _compare(args)
+        if args.command == "new-task":
+            return _new_task(args)
+        if args.command == "demo":
+            return _demo(args)
     except (ProctorError, FileExistsError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
@@ -123,4 +143,59 @@ def _check_comments() -> int:
         print(f"{len(violations)} comment violation(s)", file=sys.stderr)
         return 1
     print("no comments or docstrings in scanned sources")
+    return 0
+
+
+def _compare(args: argparse.Namespace) -> int:
+    text = render_comparison(load_run(args.base), load_run(args.candidate))
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text, encoding="utf-8")
+        print(f"wrote {args.output}")
+    else:
+        print(text)
+    return 0
+
+
+def _new_task(args: argparse.Namespace) -> int:
+    root = find_project_root()
+    task = scaffold_task(root, args.task_id, args.category)
+    problems = validate_task(task)
+    print(f"created {task.relative_to(root)}")
+    if problems:
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        return 1
+    print("scaffold validated: the solution passes and the starting repo fails")
+    print("edit task.yaml, repo/, solution/ and tests_hidden/, then run proctor verify")
+    return 0
+
+
+def _demo(args: argparse.Namespace) -> int:
+    root = find_project_root()
+    tasks = discover_tasks(["tasks/*"], root)
+    output = args.output
+    runs = []
+    for name in ("scripted", "noop"):
+        adapter = build_adapter(name, None)
+        directory = output / name
+        runs.append(
+            execute_run(
+                tasks,
+                adapter,
+                directory,
+                1,
+                "subprocess",
+                "",
+                1024,
+                default_label(name),
+                jobs=4,
+            )
+        )
+    markdown_path, html_path = write_report(runs, output / "report")
+    for run in runs:
+        passes = sum(1 for attempt in run.attempts if attempt.passed)
+        print(f"{run.adapter}: {passes}/{len(run.attempts)} attempts passed")
+    print(f"open {html_path}")
+    print(f"read {markdown_path}")
     return 0
